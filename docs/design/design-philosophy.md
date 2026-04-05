@@ -20,17 +20,42 @@ Every interaction carries a sense of "ritual," transforming communication from m
   - 🎉 **Celebration**: Golden fireworks, confetti animation, achievement unlock
   - 💝 **Reconciliation**: Pink hearts, warm gradient, relationship repair
 
-#### Contextual Sticker System
+#### Ritual Dual-Nature Design: Ephemeral Experience + Persistent Memory
 
-Preserving LINE's diversity while evolving into "smart contextual stickers":
+Rituals are designed with a deliberate dual-nature. They exist on two timelines simultaneously:
 
-- **AI Context Recommendations**: Intelligently suggest stickers based on conversation content
-- **Dynamic Reaction Stickers**:
-  - Heartbreak stickers shatter and disperse
-  - Celebration stickers glow and bounce
-  - Apology stickers pulse softly
-  - More to be added
-- **Emotional Ritual Records**: Each ritual creates a replayable "time capsule"
+**The Ephemeral Layer — "The Moment"**
+- Full-screen overlay (`ChatRoomOverlays`) triggers **only when both parties are actively viewing the same chat room** at the same time (`activeConversationId` match)
+- Overlays auto-dismiss after 1600–5000ms (ritual-specific durations)
+- If the recipient is not in the chat room, the overlay never fires — the ritual "missed" its dramatic window
+- This is intentional: rituals reward presence, they are not notification spam
+
+**The Persistent Layer — "The Memory"**
+- Every ritual creates an inline `InteractionEvent` record in the message history
+- This record is always visible, always replayable — "Alice apologized on March 3rd"
+- The semantic label carries meaning even months later, divorced from the live animation
+- This is what makes rituals different from stickers: stickers are images; rituals are *declarations*
+
+**Rituals vs. Stickers — A Design Taxonomy**
+
+| | Ritual | Sticker |
+|--|--------|---------|
+| Presence required | Yes — overlay only for active viewers | No — always inline |
+| Visual delivery | Full-screen overlay (ephemeral) | Inline image bubble (permanent) |
+| Semantic weight | High — a declaration ("I apologize") | Low — an expression ("😂") |
+| Frequency | Low — reserved, meaningful | High — casual, frequent |
+| Animation scope | Full chat room takeover | Message bubble only |
+
+#### Sticker Pack System
+
+A collection of animated GIF/APNG expression packs. Stickers are sent as a message type (`STICKER`) and appear inline in the chat history — no full-screen effect, no presence requirement.
+
+**Official Packs** (v1):
+- **Banter Pack**: Animated characters inspired by Yahoo! Messenger's expressive taunt figures. First official pack.
+
+**Contribution Model** (v2+):
+- Community-contributed packs via Git PR — manifest + assets, no arbitrary code
+- v3: In-app submission flow with review queue
 
 ---
 
@@ -57,6 +82,46 @@ Preserving LINE's diversity while evolving into "smart contextual stickers":
 - **Reduced Motion**: Follows accessibility design, respects user preferences
 
 ---
+
+### Principle 2.5: App Theme Engine — The Interface Has a Soul
+
+The App Theme Engine goes beyond color schemes. A theme is a **holistic sensory environment** that affects the entire application — not just a chat room background.
+
+#### Design Intent
+
+A theme sets the *mood of the relationship space*. Just as a physical environment (a candlelit café vs. a neon-lit arcade) changes how a conversation feels, Ping's themes create distinct emotional atmospheres.
+
+#### Theme Architecture
+
+Themes are **declarative** — they describe effects, they do not execute arbitrary code. This makes community contribution safe and reviewable.
+
+Each theme consists of:
+1. **CSS Token Overrides**: Color, glow, ring — applied globally via `[data-theme]` on `<html>`
+2. **Ambient Effects**: Canvas or CSS layers in the background (particle systems, overlays)
+3. **Slot Effects**: Targeted component-level effects triggered by interaction (hover bursts, etc.)
+
+#### Official Themes (v1)
+
+- **Frost** (default): Steel Frost glassmorphism. Clean, focused, no ambient effects. The baseline.
+- **Amber**: Living fire. Warm charcoal atmosphere with embers rising from below. Responds to conversation warmth.
+- **Pine**: Deep forest at night. Fireflies drift independently through the interface. Organic, non-technological.
+
+#### Effect Type Extensibility
+
+The engine supports multiple effect types — each a separate renderer, dispatched by `type`:
+
+```
+particle-system  → canvas 2D particles (fall / rise / swarm / float-drift)
+css-overlay      → pure CSS class injection, zero canvas cost
+image-overlay    → static image or GIF as a layered overlay
+webgl-shader     → (future) GLSL shader via WebGL/expo-gl
+```
+
+New effect types are added as renderer files in `/shared/themes/engine/effects/`. Once merged, all themes can use the new `type`. Platform-specific renderers (`.native.tsx`) ensure mobile compatibility.
+
+#### Theme Contribution (v2+)
+
+Community themes contribute a manifest + CSS tokens only. Particle assets are SVG/PNG files. No JavaScript in contributed manifests. The PR review process validates manifest structure and asset validity via CI.
 
 ### Principle 3: Relationship Space, Context-Adaptive, Simple & Clean (Escaping LINE's Clutter)
 

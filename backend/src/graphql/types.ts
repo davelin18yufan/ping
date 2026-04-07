@@ -64,6 +64,7 @@ export type UserRecord = {
     image: string | null
     createdAt: string
     updatedAt: string
+    themeSlug: string | null
 }
 
 // ---------------------------------------------------------------------------
@@ -108,12 +109,44 @@ export type MessageRecord = {
     content: string | null
     messageType: MessageType
     imageUrl: string | null
+    stickerId: string | null
     createdAt: string
     status: MessageStatusType
     replyToId: string | null
     pinnedAt: string | null
     deletedAt: string | null
     replyTo: ReplyToRecord | null
+}
+
+// ---------------------------------------------------------------------------
+// Sticker resolver parents
+// ---------------------------------------------------------------------------
+
+/**
+ * Raw sticker record returned by sticker queries.
+ * Used as the parent object for Sticker type resolvers.
+ */
+export type StickerParent = {
+    id: string
+    packId: string
+    name: string
+    url: string
+    sortOrder: number
+}
+
+/**
+ * Raw sticker pack record returned by stickerPacks query.
+ * Includes nested stickers for the picker UI.
+ */
+export type StickerPackParent = {
+    id: string
+    name: string
+    slug: string
+    description: string | null
+    thumbnailUrl: string
+    isOfficial: boolean
+    sortOrder: number
+    stickers: StickerParent[]
 }
 
 // ---------------------------------------------------------------------------

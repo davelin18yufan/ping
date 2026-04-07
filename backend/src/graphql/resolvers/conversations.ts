@@ -72,6 +72,7 @@ async function persistRitualMessage(
             content: true,
             messageType: true,
             imageUrl: true,
+            stickerId: true,
             createdAt: true,
             sender: { select: { name: true } },
         },
@@ -84,6 +85,7 @@ async function persistRitualMessage(
         content: message.content,
         messageType: message.messageType,
         imageUrl: message.imageUrl,
+        stickerId: message.stickerId,
         createdAt: message.createdAt.toISOString(),
         status: MessageStatusType.SENT,
         replyToId: null,
@@ -103,6 +105,7 @@ type RawMessageRow = {
     content: string | null
     messageType: MessageType
     imageUrl: string | null
+    stickerId?: string | null
     createdAt: Date
     replyToId?: string | null
     pinnedAt?: Date | null
@@ -123,6 +126,7 @@ function toMessageParent(m: RawMessageRow): MessageParent {
         content: m.content,
         messageType: m.messageType,
         imageUrl: m.imageUrl,
+        stickerId: m.stickerId ?? null,
         createdAt: m.createdAt.toISOString(),
         status: MessageStatusType.SENT,
         replyToId: m.replyToId ?? null,
@@ -360,6 +364,7 @@ const Query = {
                 content: true,
                 messageType: true,
                 imageUrl: true,
+                stickerId: true,
                 createdAt: true,
                 replyToId: true,
                 pinnedAt: true,
@@ -1048,6 +1053,7 @@ const Mutation = {
                 content: true,
                 messageType: true,
                 imageUrl: true,
+                stickerId: true,
                 createdAt: true,
                 replyToId: true,
                 pinnedAt: true,
@@ -1062,6 +1068,7 @@ const Mutation = {
             content: message.content,
             messageType: message.messageType,
             imageUrl: message.imageUrl,
+            stickerId: message.stickerId,
             createdAt: message.createdAt.toISOString(),
             status: MessageStatusType.SENT,
             replyToId: null,
@@ -1439,6 +1446,7 @@ const Mutation = {
                 content: true,
                 messageType: true,
                 imageUrl: true,
+                stickerId: true,
                 createdAt: true,
                 replyToId: true,
                 pinnedAt: true,
@@ -1820,6 +1828,7 @@ const Mutation = {
                 content: true,
                 messageType: true,
                 imageUrl: true,
+                stickerId: true,
                 createdAt: true,
                 replyToId: true,
                 pinnedAt: true,
@@ -1882,6 +1891,7 @@ const Conversation = {
                 content: true,
                 messageType: true,
                 imageUrl: true,
+                stickerId: true,
                 createdAt: true,
                 replyToId: true,
                 pinnedAt: true,
@@ -1988,6 +1998,7 @@ const Message = {
                 content: parent.replyTo.content,
                 messageType: MessageType.TEXT,
                 imageUrl: null,
+                stickerId: null,
                 createdAt: "",
                 status: MessageStatusType.SENT,
                 replyToId: null,
@@ -2007,6 +2018,7 @@ const Message = {
                 content: true,
                 messageType: true,
                 imageUrl: true,
+                stickerId: true,
                 createdAt: true,
                 replyToId: true,
                 pinnedAt: true,

@@ -22,6 +22,7 @@ model User {
 
   statusMessage String?                        // Public status (0-80 chars), null = no status
   aestheticMode AestheticMode @default(ornate) // UI preference enum
+  themeSlug     String?       @default("frost") // Global app theme preference
 
   // Relations
   accounts                 Account[]
@@ -35,6 +36,7 @@ model User {
   blacklistAsBlocker       Blacklist[]               @relation("BlacklistBlocker")
   blacklistAsBlocked       Blacklist[]               @relation("BlacklistBlocked")
   ritualLabelUpdates       ConversationRitualLabel[]
+  submittedStickerPacks    StickerPack[]
 }
 
 model Account {
@@ -165,6 +167,7 @@ model Message {
   content        String?     @db.Text
   messageType    MessageType @default(TEXT)
   imageUrl       String?
+  stickerId      String?                        // Populated when messageType = STICKER, content = null
   createdAt      DateTime    @default(now())
   replyToId      String?
   pinnedAt       DateTime?
@@ -176,6 +179,7 @@ model Message {
   replyTo              Message?        @relation("MessageReply", fields: [replyToId], references: [id], onDelete: SetNull)
   replies              Message[]       @relation("MessageReply")
   pinnedInConversation Conversation[]  @relation("ConversationPinnedMessage")
+  sticker              Sticker?        @relation("StickerMessage", fields: [stickerId], references: [id], onDelete: SetNull)
 
   @@index([conversationId, createdAt(sort: Desc)])
   @@index([replyToId])
@@ -209,6 +213,37 @@ model Blacklist {
   @@index([blockerId])
 }
 
+// Sticker Content Packs
+model StickerPack {
+  id           String    @id @default(uuid())
+  name         String
+  slug         String    @unique
+  description  String?
+  thumbnailUrl String
+  isOfficial   Boolean   @default(true)
+  submittedBy  String?                        // null = official Ping pack
+  sortOrder    Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  stickers  Sticker[]
+  submitter User?     @relation(fields: [submittedBy], references: [id], onDelete: SetNull)
+
+  @@index([sortOrder])
+}
+
+model Sticker {
+  id        String @id @default(uuid())
+  packId    String
+  name      String
+  url       String                            // Static path e.g. /stickers/banter/01-boom.webp
+  sortOrder Int    @default(0)
+
+  pack     StickerPack @relation(fields: [packId], references: [id], onDelete: Cascade)
+  messages Message[]   @relation("StickerMessage")
+
+  @@index([packId, sortOrder])
+}
+
 // ============================================
 // Enums
 // ============================================
@@ -227,6 +262,7 @@ enum ConversationType {
 enum MessageType {
   TEXT
   IMAGE
+  STICKER
   SONIC_PING
   APOLOGY
   CELEBRATE

@@ -14,7 +14,7 @@
 
 import DataLoader from "dataloader"
 import type { PrismaClient } from "@generated/prisma/client"
-import type { UserRecord, ParticipantRecord, MessageRecord } from "./types"
+import type { UserRecord, ParticipantRecord, MessageRecord, StickerParent } from "./types"
 import { MessageStatusType, FriendshipStatus } from "@generated/prisma/enums"
 
 export type { UserRecord, ParticipantRecord, MessageRecord }
@@ -39,6 +39,7 @@ function createUserLoader(prisma: PrismaClient): DataLoader<string, UserRecord |
                     image: true,
                     createdAt: true,
                     updatedAt: true,
+                    themeSlug: true,
                 },
             })
 
@@ -52,6 +53,7 @@ function createUserLoader(prisma: PrismaClient): DataLoader<string, UserRecord |
                     emailVerified: u.emailVerified,
                     createdAt: u.createdAt.toISOString(),
                     updatedAt: u.updatedAt.toISOString(),
+                    themeSlug: u.themeSlug,
                 }
             })
         },
@@ -127,6 +129,7 @@ function createLastMessageLoader(prisma: PrismaClient): DataLoader<string, Messa
                     content: true,
                     messageType: true,
                     imageUrl: true,
+                    stickerId: true,
                     createdAt: true,
                 },
             })
@@ -142,6 +145,7 @@ function createLastMessageLoader(prisma: PrismaClient): DataLoader<string, Messa
                         content: m.content,
                         messageType: m.messageType,
                         imageUrl: m.imageUrl,
+                        stickerId: m.stickerId,
                         createdAt: m.createdAt.toISOString(),
                         status: MessageStatusType.SENT,
                         replyToId: null,
@@ -208,6 +212,30 @@ function createFriendshipStatusLoader(
 }
 
 // ---------------------------------------------------------------------------
+// Sticker Loader
+// ---------------------------------------------------------------------------
+
+/**
+ * Create a DataLoader that batches Sticker lookups by ID.
+ * Used by the Message.sticker field resolver to prevent N+1 queries
+ * when a message list contains multiple STICKER-type messages.
+ */
+function createStickerLoader(prisma: PrismaClient): DataLoader<string, StickerParent | null> {
+    return new DataLoader<string, StickerParent | null>(
+        async (ids) => {
+            const stickers = await prisma.sticker.findMany({
+                where: { id: { in: ids as string[] } },
+                select: { id: true, packId: true, name: true, url: true, sortOrder: true },
+            })
+
+            const map = new Map(stickers.map((s) => [s.id, s]))
+            return ids.map((id) => map.get(id) ?? null)
+        },
+        { cache: true }
+    )
+}
+
+// ---------------------------------------------------------------------------
 // Loaders factory
 // ---------------------------------------------------------------------------
 
@@ -216,6 +244,7 @@ export type GraphQLLoaders = {
     participants: DataLoader<string, ParticipantRecord[]>
     lastMessage: DataLoader<string, MessageRecord | null>
     friendshipStatus: DataLoader<string, boolean>
+    sticker: DataLoader<string, StickerParent | null>
 }
 
 /**
@@ -234,5 +263,6 @@ export function createLoaders(prisma: PrismaClient, viewerUserId: string | null)
         friendshipStatus: viewerUserId
             ? createFriendshipStatusLoader(prisma, viewerUserId)
             : new DataLoader<string, boolean>(async (ids) => ids.map(() => false)),
+        sticker: createStickerLoader(prisma),
     }
 }

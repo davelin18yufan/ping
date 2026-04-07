@@ -12,6 +12,7 @@ import {
     friendsResolvers,
     sessionsResolvers,
     conversationsResolvers,
+    stickersResolvers,
 } from "./resolvers"
 
 /**
@@ -79,6 +80,12 @@ export const schema = createSchema({
         One of: ornate | minimal. Defaults to ornate.
         """
         aestheticMode: AestheticMode!
+
+        """
+        Global app theme preference (e.g. "frost", "amber", "pine").
+        Applied app-wide like a browser theme. Defaults to "frost".
+        """
+        themeSlug: String!
       }
 
       """
@@ -172,6 +179,7 @@ export const schema = createSchema({
       enum MessageType {
         TEXT
         IMAGE
+        STICKER
         SONIC_PING
         APOLOGY
         CELEBRATE
@@ -330,6 +338,40 @@ export const schema = createSchema({
         ISO timestamp when this message was soft-deleted, or null.
         """
         deletedAt: String
+
+        """
+        The sticker associated with this message.
+        Non-null only when messageType = STICKER. content is always null for sticker messages.
+        """
+        sticker: Sticker
+      }
+
+      """
+      A single sticker within a pack.
+      """
+      type Sticker {
+        id: ID!
+        packId: ID!
+        name: String!
+        """
+        Static URL path to the sticker asset (e.g. /stickers/banter/01-boom.webp).
+        """
+        url: String!
+        sortOrder: Int!
+      }
+
+      """
+      A sticker content pack containing a collection of stickers.
+      """
+      type StickerPack {
+        id: ID!
+        name: String!
+        slug: String!
+        description: String
+        thumbnailUrl: String!
+        isOfficial: Boolean!
+        sortOrder: Int!
+        stickers: [Sticker!]!
       }
 
       """
@@ -440,6 +482,13 @@ export const schema = createSchema({
         Get all users blocked by the current user.
         """
         blacklist: [User!]!
+
+        """
+        Get all sticker packs with their stickers, ordered by sortOrder.
+        Used by the StickerPickerButton component.
+        Requires authentication.
+        """
+        stickerPacks: [StickerPack!]!
       }
 
       """
@@ -699,6 +748,24 @@ export const schema = createSchema({
         Cannot forward soft-deleted messages.
         """
         forwardMessage(messageId: ID!, targetConversationId: ID!): Message!
+
+        # =============================================
+        # Sticker & Theme Mutations (Feature 1.4.2)
+        # =============================================
+
+        """
+        Send a sticker message to a conversation.
+        Creates a Message with messageType=STICKER, stickerId set, content=null.
+        Broadcasts message:new via Socket.io to all room members.
+        """
+        sendSticker(conversationId: ID!, stickerId: ID!): Message!
+
+        """
+        Update the current user's global app theme preference.
+        themeSlug must be a valid registered theme slug (e.g. "frost", "amber", "pine").
+        Returns the updated themeSlug.
+        """
+        updateUserTheme(themeSlug: String!): String!
       }
 
       """
@@ -715,6 +782,7 @@ export const schema = createSchema({
             ...friendsResolvers.Query,
             ...sessionsResolvers.Query,
             ...conversationsResolvers.Query,
+            ...stickersResolvers.Query,
         },
         Mutation: {
             ...userResolvers.Mutation,
@@ -722,6 +790,7 @@ export const schema = createSchema({
             ...friendsResolvers.Mutation,
             ...sessionsResolvers.Mutation,
             ...conversationsResolvers.Mutation,
+            ...stickersResolvers.Mutation,
         },
         // Type-level resolvers
         User: userResolvers.User,
@@ -730,6 +799,9 @@ export const schema = createSchema({
         Friendship: friendsResolvers.Friendship,
         Conversation: conversationsResolvers.Conversation,
         ConversationParticipant: conversationsResolvers.ConversationParticipant,
-        Message: conversationsResolvers.Message,
+        Message: {
+            ...conversationsResolvers.Message,
+            sticker: stickersResolvers.messageStickerResolver,
+        },
     },
 })

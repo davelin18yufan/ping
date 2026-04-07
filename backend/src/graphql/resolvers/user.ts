@@ -45,6 +45,7 @@ const Query = {
                     updatedAt: true,
                     statusMessage: true,
                     aestheticMode: true,
+                    themeSlug: true,
                 },
             })
 
@@ -213,6 +214,7 @@ const Mutation = {
                     updatedAt: true,
                     statusMessage: true,
                     aestheticMode: true,
+                    themeSlug: true,
                 },
             })
 
@@ -250,16 +252,19 @@ const Subscription = {}
  */
 const User = {
     /**
-     * Resolve isOnline field for a User
-     *
+     * Resolve isOnline field for a User.
      * Checks Redis for the user:online:{id} key.
-     * Returns true if the key exists (user sent a heartbeat within the last 35s).
-     *
-     * @param parent - User object with at least { id: string }
-     * @returns true if user is currently online
      */
     isOnline: async (parent: { id: string }): Promise<boolean> => {
         return await isUserOnline(parent.id)
+    },
+
+    /**
+     * Resolve themeSlug, falling back to "frost" if the DB value is null.
+     * The DB column has a default of "frost" but may be null for legacy rows.
+     */
+    themeSlug: (parent: { themeSlug?: string | null }): string => {
+        return parent.themeSlug ?? "frost"
     },
 }
 

@@ -1,0 +1,7 @@
+[data-theme="pine"] {
+    --primary: oklch(0.80 0.18 115);
+    --primary-foreground: oklch(0.10 0 0);
+    --accent: oklch(0.72 0.14 140);
+    --background: oklch(0.13 0.022 155);
+    --ring: oklch(0.80 0.18 115);
+}

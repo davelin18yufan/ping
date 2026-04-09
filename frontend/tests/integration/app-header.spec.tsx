@@ -17,7 +17,6 @@ import { render, fireEvent, act, waitFor } from "@testing-library/react"
 import { describe, it, expect, beforeEach, vi } from "vitest"
 
 import AppHeader from "@/components/shared/AppHeader"
-import { AestheticModeProvider } from "@/contexts/aesthetic-mode-context"
 import { uiStore } from "@/stores/uiStore"
 
 // ---------------------------------------------------------------------------
@@ -80,9 +79,7 @@ function renderHeader() {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     return render(
         <QueryClientProvider client={queryClient}>
-            <AestheticModeProvider>
-                <AppHeader />
-            </AestheticModeProvider>
+            <AppHeader />
         </QueryClientProvider>
     )
 }
@@ -294,9 +291,7 @@ describe("AppHeader – capsule state binding", () => {
         const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
         const { container, rerender } = render(
             <QueryClientProvider client={queryClient}>
-                <AestheticModeProvider>
-                    <AppHeader />
-                </AestheticModeProvider>
+                <AppHeader />
             </QueryClientProvider>
         )
 
@@ -310,9 +305,7 @@ describe("AppHeader – capsule state binding", () => {
         mockScrollDirection.mockReturnValue("down")
         rerender(
             <QueryClientProvider client={queryClient}>
-                <AestheticModeProvider>
-                    <AppHeader />
-                </AestheticModeProvider>
+                <AppHeader />
             </QueryClientProvider>
         )
 
@@ -329,9 +322,7 @@ describe("AppHeader – capsule state binding", () => {
         const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
         const { container, rerender } = render(
             <QueryClientProvider client={queryClient}>
-                <AestheticModeProvider>
-                    <AppHeader />
-                </AestheticModeProvider>
+                <AppHeader />
             </QueryClientProvider>
         )
 
@@ -346,9 +337,7 @@ describe("AppHeader – capsule state binding", () => {
         mockScrollDirection.mockReturnValue("down")
         rerender(
             <QueryClientProvider client={queryClient}>
-                <AestheticModeProvider>
-                    <AppHeader />
-                </AestheticModeProvider>
+                <AppHeader />
             </QueryClientProvider>
         )
 

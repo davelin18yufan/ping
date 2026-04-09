@@ -16,8 +16,6 @@ import { graphql, HttpResponse } from "msw"
 import React from "react"
 import { describe, it, expect, beforeEach, vi } from "vitest"
 
-import { AestheticModeProvider } from "@/contexts/aesthetic-mode-context"
-
 import {
     mockUserBob,
     mockUserCarol,
@@ -83,7 +81,6 @@ vi.mock("@/contexts/aesthetic-mode-context", () => ({
         isMinimal: false,
         setMode: vi.fn(),
     }),
-    AestheticModeProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
 vi.mock("@/components/shared/ThemeToggle", () => ({
@@ -158,7 +155,7 @@ function AppProviders({ children }: { children: React.ReactNode }) {
     if (!clientRef.current) clientRef.current = createTestQueryClient()
     return (
         <QueryClientProvider client={clientRef.current}>
-            <AestheticModeProvider>{children}</AestheticModeProvider>
+            {children}
         </QueryClientProvider>
     )
 }

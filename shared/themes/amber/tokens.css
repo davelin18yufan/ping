@@ -1,0 +1,7 @@
+[data-theme="amber"] {
+    --primary: oklch(0.68 0.16 55);
+    --primary-foreground: oklch(0.10 0 0);
+    --accent: oklch(0.62 0.18 38);
+    --background: oklch(0.14 0.012 30);
+    --ring: oklch(0.68 0.16 55);
+}

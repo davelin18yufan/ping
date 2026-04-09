@@ -7,3 +7,8 @@
  */
 
 @import "./aesthetic-modes.css";
+
+/* Per-theme token overrides — applied via [data-theme="slug"] selectors */
+@import "../../../../shared/themes/amber/tokens.css";
+@import "../../../../shared/themes/pine/tokens.css";
+/* Frost tokens are the defaults — no override needed */

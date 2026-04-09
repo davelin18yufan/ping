@@ -64,7 +64,6 @@ vi.mock("@/contexts/aesthetic-mode-context", () => ({
         isMinimal: false,
         setMode: vi.fn(),
     }),
-    AestheticModeProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
 vi.mock("@/components/shared/ThemeToggle", () => ({

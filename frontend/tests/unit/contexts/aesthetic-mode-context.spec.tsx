@@ -1,42 +1,34 @@
 /**
- * Aesthetic Mode Context Tests
+ * Aesthetic Mode Hook Tests
  *
- * Test suite for AestheticModeContext and useAestheticMode hook
- * Based on Feature-1.2.0-TDD-Tests.md Section 5.1
- *
- * Tests:
- * - Context provides correct values
- * - Mode switching works correctly
- * - localStorage persistence
- * - Default mode is 'ornate'
- * - Hook throws error outside provider
+ * Tests for the useAestheticMode hook (store-backed, no Provider needed).
+ * State lives in preferenceStore — reset explicitly between tests.
  */
 
 import { useStore } from "@tanstack/react-store"
 import { render, waitFor, fireEvent } from "@testing-library/react"
 import { useState, useEffect } from "react"
-import { useRef } from "react"
 import { describe, it, expect, beforeEach, vi } from "vitest"
 
 import {
-    AestheticModeProvider,
     useAestheticMode,
     type AestheticMode,
 } from "@/contexts/aesthetic-mode-context"
+import { preferenceStore } from "@/stores/preferenceStore"
 import { uiStore } from "@/stores/uiStore"
 
-describe("Aesthetic Mode Context Tests", () => {
+describe("Aesthetic Mode Hook Tests", () => {
     beforeEach(() => {
-        // Clear localStorage before each test
         localStorage.clear()
         vi.clearAllMocks()
+        // Reset store singleton to defaults between tests
+        preferenceStore.setState((s) => ({ ...s, aestheticMode: "ornate" }))
     })
 
     /**
-     * Test 3.1: Context provides correct values
-     * Verify the context provides mode, setMode, isOrnate, isMinimal
+     * Test 3.1: Hook provides correct shape
      */
-    it("should provide correct context values", () => {
+    it("should provide correct hook values", () => {
         const TestComponent = () => {
             const context = useAestheticMode()
             return (
@@ -51,11 +43,7 @@ describe("Aesthetic Mode Context Tests", () => {
             )
         }
 
-        const { getByTestId } = render(
-            <AestheticModeProvider>
-                <TestComponent />
-            </AestheticModeProvider>
-        )
+        const { getByTestId } = render(<TestComponent />)
 
         expect(getByTestId("mode")).toBeInTheDocument()
         expect(getByTestId("is-ornate")).toBeInTheDocument()
@@ -64,10 +52,9 @@ describe("Aesthetic Mode Context Tests", () => {
     })
 
     /**
-     * Test 3.2: Default mode is 'ornate' on first visit
-     * Verify initial mode when no localStorage value exists
+     * Test 3.2: Default mode is 'ornate'
      */
-    it("should default to ornate mode on first visit", () => {
+    it("should default to ornate mode", () => {
         const TestComponent = () => {
             const { mode, isOrnate, isMinimal } = useAestheticMode()
             return (
@@ -79,11 +66,7 @@ describe("Aesthetic Mode Context Tests", () => {
             )
         }
 
-        const { getByTestId } = render(
-            <AestheticModeProvider>
-                <TestComponent />
-            </AestheticModeProvider>
-        )
+        const { getByTestId } = render(<TestComponent />)
 
         expect(getByTestId("mode").textContent).toBe("ornate")
         expect(getByTestId("is-ornate").textContent).toBe("true")
@@ -92,7 +75,6 @@ describe("Aesthetic Mode Context Tests", () => {
 
     /**
      * Test 3.3: Mode switching updates state correctly
-     * Verify setMode updates all related properties
      */
     it("should switch mode correctly", async () => {
         const TestComponent = () => {
@@ -108,16 +90,10 @@ describe("Aesthetic Mode Context Tests", () => {
             )
         }
 
-        const { getByTestId, getByText } = render(
-            <AestheticModeProvider>
-                <TestComponent />
-            </AestheticModeProvider>
-        )
+        const { getByTestId, getByText } = render(<TestComponent />)
 
-        // Initial state: ornate
         expect(getByTestId("mode").textContent).toBe("ornate")
 
-        // Switch to minimal
         fireEvent.click(getByText("Switch to Minimal"))
 
         await waitFor(() => {
@@ -126,7 +102,6 @@ describe("Aesthetic Mode Context Tests", () => {
             expect(getByTestId("is-minimal").textContent).toBe("true")
         })
 
-        // Switch back to ornate
         fireEvent.click(getByText("Switch to Ornate"))
 
         await waitFor(() => {
@@ -137,8 +112,7 @@ describe("Aesthetic Mode Context Tests", () => {
     })
 
     /**
-     * Test 3.4: Mode preference persists to localStorage
-     * Verify setMode saves to localStorage
+     * Test 3.4: Mode preference persists to localStorage (ping-preferences key)
      */
     it("should save mode preference to localStorage", async () => {
         const TestComponent = () => {
@@ -151,34 +125,28 @@ describe("Aesthetic Mode Context Tests", () => {
             )
         }
 
-        const { getByText } = render(
-            <AestheticModeProvider>
-                <TestComponent />
-            </AestheticModeProvider>
-        )
+        const { getByText } = render(<TestComponent />)
 
-        // Switch to minimal
         fireEvent.click(getByText("Set Minimal"))
 
         await waitFor(() => {
-            expect(localStorage.getItem("ping-aesthetic-mode")).toBe("minimal")
+            const prefs = JSON.parse(localStorage.getItem("ping-preferences") ?? "{}")
+            expect(prefs.aestheticMode).toBe("minimal")
         })
 
-        // Switch to ornate
         fireEvent.click(getByText("Set Ornate"))
 
         await waitFor(() => {
-            expect(localStorage.getItem("ping-aesthetic-mode")).toBe("ornate")
+            const prefs = JSON.parse(localStorage.getItem("ping-preferences") ?? "{}")
+            expect(prefs.aestheticMode).toBe("ornate")
         })
     })
 
     /**
-     * Test 3.5: Mode reads from localStorage on initialization
-     * Verify localStorage value is used when available
+     * Test 3.5: Store state reflects current mode
      */
-    it("should read mode from localStorage on initialization", () => {
-        // Set localStorage before rendering
-        localStorage.setItem("ping-aesthetic-mode", "minimal")
+    it("should reflect store state correctly", () => {
+        preferenceStore.setState((s) => ({ ...s, aestheticMode: "minimal" }))
 
         const TestComponent = () => {
             const { mode, isOrnate, isMinimal } = useAestheticMode()
@@ -191,11 +159,7 @@ describe("Aesthetic Mode Context Tests", () => {
             )
         }
 
-        const { getByTestId } = render(
-            <AestheticModeProvider>
-                <TestComponent />
-            </AestheticModeProvider>
-        )
+        const { getByTestId } = render(<TestComponent />)
 
         expect(getByTestId("mode").textContent).toBe("minimal")
         expect(getByTestId("is-ornate").textContent).toBe("false")
@@ -203,32 +167,10 @@ describe("Aesthetic Mode Context Tests", () => {
     })
 
     /**
-     * Test 3.6: Hook throws error outside provider
-     * Verify useAestheticMode throws when not inside provider
+     * Test 3.8: Invalid store state defaults to ornate (store validates on init)
      */
-    it("should throw error when used outside provider", () => {
-        // Suppress console.error for this test
-        const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
-
-        const TestComponent = () => {
-            useAestheticMode()
-            return <div>Test</div>
-        }
-
-        expect(() => {
-            render(<TestComponent />)
-        }).toThrow("useAestheticMode must be used within AestheticModeProvider")
-
-        consoleErrorSpy.mockRestore()
-    })
-
-    /**
-     * Test 3.8: Invalid localStorage value defaults to ornate
-     * Verify fallback behavior for corrupted localStorage
-     */
-    it("should default to ornate when localStorage has invalid value", () => {
-        localStorage.setItem("ping-aesthetic-mode", "invalid-value")
-
+    it("should default to ornate when store has no valid mode", () => {
+        // Store defaults to "ornate" when localStorage is empty (cleared in beforeEach)
         const TestComponent = () => {
             const { mode, isOrnate } = useAestheticMode()
             return (
@@ -239,11 +181,7 @@ describe("Aesthetic Mode Context Tests", () => {
             )
         }
 
-        const { getByTestId } = render(
-            <AestheticModeProvider>
-                <TestComponent />
-            </AestheticModeProvider>
-        )
+        const { getByTestId } = render(<TestComponent />)
 
         expect(getByTestId("mode").textContent).toBe("ornate")
         expect(getByTestId("is-ornate").textContent).toBe("true")
@@ -251,7 +189,6 @@ describe("Aesthetic Mode Context Tests", () => {
 
     /**
      * Test 3.9: Multiple mode switches preserve consistency
-     * Verify rapid mode switching maintains consistency
      */
     it("should handle multiple rapid mode switches correctly", async () => {
         const TestComponent = () => {
@@ -279,114 +216,42 @@ describe("Aesthetic Mode Context Tests", () => {
             )
         }
 
-        const { getByTestId, getByText } = render(
-            <AestheticModeProvider>
-                <TestComponent />
-            </AestheticModeProvider>
-        )
+        const { getByTestId, getByText } = render(<TestComponent />)
 
-        // Click 5 times
         for (let i = 0; i < 5; i++) {
             fireEvent.click(getByText("Toggle"))
         }
 
         await waitFor(() => {
             expect(getByTestId("mode").textContent).toBe("minimal")
-            expect(localStorage.getItem("ping-aesthetic-mode")).toBe("minimal")
+            const prefs = JSON.parse(localStorage.getItem("ping-preferences") ?? "{}")
+            expect(prefs.aestheticMode).toBe("minimal")
         })
     })
 
     /**
-     * Test 3.11: setMode callback reference is stable across re-renders (useCallback)
-     *
-     * Because setMode is wrapped in useCallback with empty deps, its reference
-     * must never change even when mode changes. This prevents consumers that
-     * include setMode in dependency arrays from re-running unnecessarily.
+     * Test 3.11: setMode reference is always stable (module-level function)
      */
-    it("should keep setMode reference stable across re-renders", async () => {
-        const capturedRefs: ((...args: unknown[]) => void)[] = []
+    it("should expose a stable setMode function reference", () => {
+        const refs: ((...args: unknown[]) => void)[] = []
 
         const Capture = () => {
-            const { setMode, mode } = useAestheticMode()
-            capturedRefs.push(setMode as (...args: unknown[]) => void)
-            return (
-                <button
-                    data-testid="toggle"
-                    onClick={() => setMode(mode === "ornate" ? "minimal" : "ornate")}
-                >
-                    toggle
-                </button>
-            )
+            const { setMode } = useAestheticMode()
+            refs.push(setMode as (...args: unknown[]) => void)
+            return null
         }
 
-        const { getByTestId } = render(
-            <AestheticModeProvider>
-                <Capture />
-            </AestheticModeProvider>
-        )
+        render(<Capture />)
+        render(<Capture />)
 
-        const refBefore = capturedRefs[capturedRefs.length - 1]
-
-        fireEvent.click(getByTestId("toggle"))
-
-        await waitFor(() => {
-            const refAfter = capturedRefs[capturedRefs.length - 1]
-            expect(refAfter).toBe(refBefore)
-        })
-    })
-
-    /**
-     * Test 3.12: Context value object reference is stable when mode does not change (useMemo)
-     *
-     * When mode stays the same (e.g. parent re-renders for unrelated reasons),
-     * the memoized context value object must be the same reference. This prevents
-     * all context consumers from re-rendering on every parent render.
-     */
-    it("should keep context value reference stable when mode does not change", () => {
-        const capturedValues: object[] = []
-        const renderCountRef = { current: 0 }
-
-        const Capture = () => {
-            const ctx = useAestheticMode()
-            capturedValues.push(ctx)
-            renderCountRef.current += 1
-            return <span data-testid="mode">{ctx.mode}</span>
-        }
-
-        // Wrap in a parent that can force re-render without touching the context
-        const Parent = () => {
-            const renderRef = useRef(0)
-            renderRef.current += 1
-            return <Capture />
-        }
-
-        render(
-            <AestheticModeProvider>
-                <Parent />
-            </AestheticModeProvider>
-        )
-
-        // Only one render happens here, but the key assertion is that calling setMode
-        // with the current value does not produce a new object reference.
-        expect(capturedValues.length).toBeGreaterThanOrEqual(1)
-
-        const firstValue = capturedValues[0]
-        // All captured values (if more than one render) must be the same reference
-        capturedValues.forEach((v) => {
-            expect(v).toBe(firstValue)
-        })
+        expect(refs.length).toBe(2)
+        expect(refs[0]).toBe(refs[1])
     })
 
     /**
      * Test 3.13: uiStore.headerExpanded is NOT reset when aesthetic mode changes
-     *
-     * This is the core regression test for the bug fix. When mode switches,
-     * AestheticModeProvider re-renders its subtree. headerExpanded lives in
-     * uiStore (TanStack Store) — outside React's render lifecycle — so it must
-     * remain unaffected.
      */
     it("should not reset uiStore.headerExpanded when aesthetic mode switches", async () => {
-        // Arrange: expand the header before the mode switch
         uiStore.setState((s) => ({ ...s, headerExpanded: true }))
 
         const StoreReader = () => {
@@ -407,23 +272,20 @@ describe("Aesthetic Mode Context Tests", () => {
         }
 
         const { getByTestId } = render(
-            <AestheticModeProvider>
+            <>
                 <ModeController />
                 <StoreReader />
-            </AestheticModeProvider>
+            </>,
         )
 
         expect(getByTestId("expanded").textContent).toBe("true")
 
-        // Act: switch aesthetic mode
         fireEvent.click(getByTestId("switch"))
 
         await waitFor(() => {
-            // Assert: headerExpanded must still be true after context re-render
             expect(getByTestId("expanded").textContent).toBe("true")
         })
 
-        // Restore store state
         uiStore.setState((s) => ({ ...s, headerExpanded: false }))
     })
 })

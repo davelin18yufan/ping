@@ -37,7 +37,7 @@ export function ThemeSlot({ name, trigger = "mount" }: ThemeSlotProps) {
                 if (effect.type === "particle-burst") {
                     return (
                         <ParticleBurst
-                            key={i}
+                            key={`${effect.type}-${i}`}
                             asset={effect.asset}
                             count={effect.count}
                             spread={effect.spread}
@@ -46,7 +46,7 @@ export function ThemeSlot({ name, trigger = "mount" }: ThemeSlotProps) {
                     )
                 }
                 if (effect.type === "css-effect") {
-                    return <CssOverlay key={i} className={effect.className} />
+                    return <CssOverlay key={`${effect.type}-${i}`} className={effect.className} />
                 }
                 return null
             })}

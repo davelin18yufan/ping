@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react"
 
+import { prefersReducedMotion } from "@/hooks/useReducedMotion"
+
 interface ParticleBurstProps {
     asset: string
     count?: number
@@ -54,6 +56,7 @@ function burst(
     spread: number,
 ) {
     if (!canvas) return
+    if (prefersReducedMotion()) return
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 

@@ -31,10 +31,10 @@ export function AmbientLayer() {
         <>
             {ambient.map((effect, i) => {
                 if (effect.type === "particle-system") {
-                    return <ParticleSystem key={i} {...effect} />
+                    return <ParticleSystem key={`${effect.type}-${i}`} {...effect} />
                 }
                 if (effect.type === "css-overlay") {
-                    return <CssOverlay key={i} className={effect.className} />
+                    return <CssOverlay key={`${effect.type}-${i}`} className={effect.className} />
                 }
                 // "image-overlay" intentionally not handled in AmbientLayer;
                 // that variant is for native hints only.

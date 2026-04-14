@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react"
 
+import { useReducedMotion } from "@/hooks/useReducedMotion"
 import type { AmbientEffect } from "@shared/themes/engine/types"
 
 type ParticleSystemProps = Extract<AmbientEffect, { type: "particle-system" }>
@@ -22,6 +23,10 @@ interface Particle {
  * Renders a fixed, full-screen canvas behind the UI (pointer-events: none)
  * and continuously animates particles according to the theme manifest config.
  *
+ * Accessibility:
+ *   - Returns null entirely (no DOM node) when `prefers-reduced-motion: reduce` is active.
+ *   - Pauses the rAF loop when the browser tab is hidden; resumes on visibility restore.
+ *
  * Modes:
  *   - "rise"        — particles originate at the bottom and float upward
  *   - "fall"        — particles originate at the top and fall downward
@@ -37,15 +42,19 @@ export function ParticleSystem({
     opacity = 0.7,
     zIndex = -1,
 }: ParticleSystemProps) {
+    const prefersReducedMotion = useReducedMotion()
     const canvasRef = useRef<HTMLCanvasElement>(null)
 
     useEffect(() => {
+        if (prefersReducedMotion) return
+
         const canvas = canvasRef.current
         if (!canvas) return
         const ctx = canvas.getContext("2d")
         if (!ctx) return
 
         let animId: number
+        let running = true
         const particles: Particle[] = []
         const img = new Image()
         img.src = asset
@@ -57,45 +66,62 @@ export function ParticleSystem({
         resize()
         window.addEventListener("resize", resize)
 
+        function tick() {
+            if (!running || !ctx || !canvas) return
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+            for (const p of particles) {
+                ctx.globalAlpha = p.opacity * opacity
+                ctx.drawImage(p.image, p.x, p.y, p.size, p.size)
+                updateParticle(p, sway, mode)
+
+                // Respawn when particle exits the viewport
+                if (
+                    p.y < -p.size ||
+                    p.y > canvas.height + p.size ||
+                    p.x < -p.size ||
+                    p.x > canvas.width + p.size
+                ) {
+                    const fresh = spawnParticle(canvas, img, speed, mode)
+                    Object.assign(p, fresh)
+                }
+            }
+
+            animId = requestAnimationFrame(tick)
+        }
+
+        // Pause rAF when tab is hidden to save GPU/CPU; resume on visibility restore
+        const onVisibility = () => {
+            if (document.visibilityState === "hidden") {
+                running = false
+                cancelAnimationFrame(animId)
+            } else {
+                running = true
+                tick()
+            }
+        }
+        document.addEventListener("visibilitychange", onVisibility)
+
         img.onload = () => {
+            if (!running) return
             const count = Math.floor(
                 ((canvas.width * canvas.height) / 1000) * (density / 12),
             )
             for (let i = 0; i < count; i++) {
                 particles.push(spawnParticle(canvas, img, speed, mode))
             }
-
-            function tick() {
-                if (!ctx || !canvas) return
-                ctx.clearRect(0, 0, canvas.width, canvas.height)
-
-                for (const p of particles) {
-                    ctx.globalAlpha = p.opacity * opacity
-                    ctx.drawImage(p.image, p.x, p.y, p.size, p.size)
-                    updateParticle(p, sway, mode)
-
-                    // Respawn when particle exits the viewport
-                    if (
-                        p.y < -p.size ||
-                        p.y > canvas.height + p.size ||
-                        p.x < -p.size ||
-                        p.x > canvas.width + p.size
-                    ) {
-                        const fresh = spawnParticle(canvas, img, speed, mode)
-                        Object.assign(p, fresh)
-                    }
-                }
-
-                animId = requestAnimationFrame(tick)
-            }
             tick()
         }
 
         return () => {
+            running = false
             cancelAnimationFrame(animId)
             window.removeEventListener("resize", resize)
+            document.removeEventListener("visibilitychange", onVisibility)
         }
-    }, [asset, density, speed, sway, opacity, mode])
+    }, [prefersReducedMotion, asset, density, speed, sway, opacity, mode])
+
+    if (prefersReducedMotion) return null
 
     return (
         <canvas

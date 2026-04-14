@@ -18,6 +18,7 @@
 
 import { createFileRoute, Outlet, redirect, useRouterState } from "@tanstack/react-router"
 
+import { AmbientLayer } from "@/components/theme/AmbientLayer"
 import AppHeader from "@/components/shared/AppHeader"
 import { AppNavSidebar } from "@/components/shared/AppNavSidebar"
 import { getSession } from "@/lib/getSession"
@@ -50,6 +51,7 @@ function ProtectedLayout() {
 
     return (
         <div data-in-chat-room={isInChatRoom || undefined}>
+            <AmbientLayer />
             <AppHeader />
             <AppNavSidebar />
             <div className="app-nav-content">

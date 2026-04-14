@@ -16,8 +16,9 @@
 
 import { useStore } from "@tanstack/react-store"
 import { Pin } from "lucide-react"
-import { memo } from "react"
+import { memo, useCallback, useState } from "react"
 
+import { ThemeSlot } from "@/components/theme/ThemeSlot"
 import { RITUAL_MAP } from "@/lib/rituals"
 import { cn, formatConversationDate, formatMessageTime, toLocalDateKey } from "@/lib/utils"
 import { uiStore } from "@/stores/uiStore"
@@ -74,6 +75,11 @@ function ConversationItemInner({
     // Granular selector: only this item re-renders when ITS active state flips.
     // O(2) re-renders per conversation switch across the entire list.
     const isActive = useStore(uiStore, (s) => s.activeConversationId === conversationId)
+
+    // Incrementing burstKey remounts <ThemeSlot> on each hover, which triggers
+    // the "mount" effect inside ParticleBurst (one-shot hover burst pattern).
+    const [burstKey, setBurstKey] = useState(0)
+    const handleMouseEnter = useCallback(() => setBurstKey((k) => k + 1), [])
 
     const isGroup = conversation.type === "GROUP"
     const isPinned = conversation.pinnedAt !== null
@@ -145,9 +151,11 @@ function ConversationItemInner({
             data-online={!isGroup && isOnline ? "true" : undefined}
             onClick={() => onSelect(conversationId)}
             onDoubleClick={onDoubleClick ? () => onDoubleClick(conversationId) : undefined}
+            onMouseEnter={handleMouseEnter}
             aria-current={isActive ? "true" : undefined}
             aria-label={`${displayName}${hasUnread ? `, ${conversation.unreadCount} unread` : ""}${isActive ? ", currently open" : ""}`}
         >
+            <ThemeSlot key={burstKey} name="conversation-item:hover" trigger="mount" />
             {/* Avatar */}
             <div className="conversation-item__avatar">
                 <ContactAvatar

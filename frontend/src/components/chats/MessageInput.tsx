@@ -24,6 +24,8 @@ import { cn } from "@/lib/utils"
 import { chatStore, setReplyToMessage } from "@/stores/chatStore"
 
 import { Button } from "../ui/button"
+import { RitualPickerButton } from "./RitualPickerButton"
+import { StickerPickerButton } from "./StickerPickerButton"
 
 interface MessageInputProps {
     conversationId: string
@@ -174,6 +176,9 @@ export function MessageInput({ conversationId, onSend, disabled = false }: Messa
                 </div>
 
                 {/* Send button — aligns to bottom edge when textarea grows */}
+                <StickerPickerButton conversationId={conversationId} disabled={disabled} />
+                <RitualPickerButton conversationId={conversationId} />
+
                 <Button
                     type="submit"
                     disabled={!value.trim() || disabled}

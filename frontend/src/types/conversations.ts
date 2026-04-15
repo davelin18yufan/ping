@@ -14,7 +14,7 @@ import type { User } from "@/types/friends"
 
 export type ConversationType = "ONE_TO_ONE" | "GROUP"
 
-export type MessageType = "TEXT" | "IMAGE" | "SONIC_PING"
+export type MessageType = "TEXT" | "IMAGE" | "STICKER" | "SONIC_PING"
 
 export type MessageStatusType = "SENT" | "DELIVERED" | "READ"
 
@@ -44,6 +44,25 @@ export interface RitualLabel {
     labelOther: string
 }
 
+export interface Sticker {
+    id: string
+    packId: string
+    name: string
+    url: string
+    sortOrder: number
+}
+
+export interface StickerPack {
+    id: string
+    name: string
+    slug: string
+    description: string | null
+    thumbnailUrl: string
+    isOfficial: boolean
+    sortOrder: number
+    stickers: Sticker[]
+}
+
 export interface ConversationParticipant {
     user: ConversationUser
     role: ParticipantRole
@@ -65,6 +84,7 @@ export interface Message {
     content: string | null
     messageType: MessageType
     imageUrl: string | null
+    sticker?: Sticker | null
     createdAt: string
     status: MessageStatusType
     replyTo?: MessageReplyTo | null

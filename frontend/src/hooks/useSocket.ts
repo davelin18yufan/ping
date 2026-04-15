@@ -72,6 +72,7 @@ export function useSocket() {
                     content: message.content as string | null,
                     messageType: message.messageType as Message["messageType"],
                     imageUrl: message.imageUrl as string | null,
+                    sticker: (message.sticker as Message["sticker"] | undefined) ?? null,
                     createdAt: message.createdAt as string,
                     status: message.status as Message["status"],
                     sender: participant?.user ?? {
@@ -83,24 +84,32 @@ export function useSocket() {
                     },
                 }
 
-                // Append to infinite query page
-                queryClient.setQueryData(
-                    messagesInfiniteOptions(conversationId).queryKey,
-                    (old: { pages: MessagePage[]; pageParams: unknown[] } | undefined) => {
-                        if (!old) return old
-                        const lastPage = old.pages[old.pages.length - 1]
-                        return {
-                            ...old,
-                            pages: [
-                                ...old.pages.slice(0, -1),
-                                {
-                                    ...lastPage,
-                                    messages: [...lastPage.messages, enrichedMessage],
-                                },
-                            ],
+                // STICKER messages arrive without a hydrated sticker object from the
+                // backend broadcast. Optimistically appending them would cause a blank
+                // bubble until the refetch completes. Skip the optimistic append and
+                // invalidate immediately so the query refetches the complete record.
+                if (enrichedMessage.messageType === "STICKER" && !enrichedMessage.sticker) {
+                    void queryClient.invalidateQueries({ queryKey: ["messages", conversationId] })
+                } else {
+                    // Append to infinite query page
+                    queryClient.setQueryData(
+                        messagesInfiniteOptions(conversationId).queryKey,
+                        (old: { pages: MessagePage[]; pageParams: unknown[] } | undefined) => {
+                            if (!old) return old
+                            const lastPage = old.pages[old.pages.length - 1]
+                            return {
+                                ...old,
+                                pages: [
+                                    ...old.pages.slice(0, -1),
+                                    {
+                                        ...lastPage,
+                                        messages: [...lastPage.messages, enrichedMessage],
+                                    },
+                                ],
+                            }
                         }
-                    }
-                )
+                    )
+                }
 
                 // Patch conversation list
                 queryClient.setQueryData(

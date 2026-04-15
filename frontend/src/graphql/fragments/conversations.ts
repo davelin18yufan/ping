@@ -43,6 +43,13 @@ export const MESSAGE_FIELDS = `
         content
         messageType
         imageUrl
+        sticker {
+            id
+            packId
+            name
+            url
+            sortOrder
+        }
         createdAt
         status
         replyTo {

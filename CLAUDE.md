@@ -214,6 +214,50 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ---
 
+## 六、Codex 協作工作流程
+
+### 分工原則
+
+**Codex 只有讀取權限（唯讀沙箱）。**
+
+| 角色 | 職責 |
+|------|------|
+| **Claude** | 需求規劃、架構設計、程式碼實作、Commit |
+| **Codex** | 程式碼搜尋、跨檔案分析、出貨前 Review、Bug 根因調查（唯讀） |
+
+### 可用指令
+
+| 情境 | 指令 |
+|---|---|
+| 出貨前 Review | `/codex:review` |
+| 搜尋 / 調查問題根因 | `/codex:rescue <描述問題>` |
+| 背景長時間調查 | `/codex:rescue --background <描述>` |
+| 對抗性程式碼審查 | `/codex:adversarial-review --background` |
+| 查看進度 | `/codex:status` |
+| 取得結果 | `/codex:result` |
+| 取消背景工作 | `/codex:cancel` |
+
+### 協作 SOP
+
+```
+1. Claude 分析需求 → 制定計畫 → 實作程式碼
+2. 實作完成後，用 /codex:rescue 請 Codex Review 或調查特定問題
+   （Codex 唯讀：只能讀檔、分析、回報，不會修改任何檔案）
+3. Codex 回傳調查報告或 Review 意見
+4. Claude 根據 Codex 的回饋決定是否修改並 commit
+```
+
+### 適合委派給 Codex 的場景
+
+✅ 出貨前程式碼 Review（符合 SDD、命名、安全）
+✅ 跨多檔案的問題根因調查
+✅ 搜尋現有程式庫中的類似實作或潛在衝突
+✅ 對抗性審查（找出邊界案例、安全漏洞）
+
+❌ 任何需要寫入檔案的任務 → 由 Claude 實作
+
+---
+
 ## 五、Git 與分支策略
 
 ### 分支命名

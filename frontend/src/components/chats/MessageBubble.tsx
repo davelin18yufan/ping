@@ -79,6 +79,69 @@ export function MessageBubble({
     const resolvedReplyTo = replyTo ?? message.replyTo ?? null
     const resolvedPinnedAt = pinnedAt ?? message.pinnedAt ?? null
     const resolvedDeletedAt = message.deletedAt ?? null
+    const stickerUrl = message.sticker?.url ?? null
+
+    if (message.messageType === "STICKER" && stickerUrl && !resolvedDeletedAt) {
+        const playStickerAnimation = shouldAnimate || isPending
+        const stickerImg = (
+            <img
+                src={stickerUrl}
+                alt={message.sticker?.name ?? "sticker"}
+                width={120}
+                height={120}
+                draggable={false}
+                className="select-none"
+            />
+        )
+
+        return (
+            <div
+                className={cn(
+                    "flex flex-col w-full min-w-0",
+                    isOwn ? "items-end" : "items-start",
+                    isSelected && "bubble-selected"
+                )}
+            >
+                {/* Pinned indicator above sticker */}
+                {resolvedPinnedAt && (
+                    <div className="bubble-pin-indicator" aria-label="Pinned message">
+                        <span className="bubble-pin-indicator__dot" aria-hidden="true" />
+                        <span className="bubble-pin-indicator__label">PINNED</span>
+                    </div>
+                )}
+
+                {/* Reply quote above sticker */}
+                {resolvedReplyTo && currentUserId && (
+                    <ReplyQuoteBlock
+                        replyTo={resolvedReplyTo}
+                        currentUserId={currentUserId}
+                        onScrollToMessage={onScrollToOriginal ?? (() => {})}
+                    />
+                )}
+
+                {isMinimal || !playStickerAnimation ? (
+                    <div className="w-fit relative" style={{ opacity: isPending ? 0.6 : 1 }}>
+                        {stickerImg}
+                    </div>
+                ) : (
+                    <motion.div
+                        className="w-fit relative"
+                        initial={isOwn ? { x: 16, opacity: 0 } : { y: 10, opacity: 0 }}
+                        animate={{ x: 0, y: 0, opacity: isPending ? 0.6 : 1 }}
+                        transition={{ duration: 0.35, ease: [0.34, 1.56, 0.64, 1] }}
+                    >
+                        {stickerImg}
+                    </motion.div>
+                )}
+
+                {/* Timestamp + status below sticker */}
+                <div className="bubble-card__time" suppressHydrationWarning>
+                    {formatMessageTime(message.createdAt)}
+                    {isOwn && <StatusIcon status={message.status} />}
+                </div>
+            </div>
+        )
+    }
 
     const bubbleContent = (
         <div

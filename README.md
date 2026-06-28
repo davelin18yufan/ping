@@ -1,6 +1,6 @@
 # Ping - Real-time Messaging Application
 
-A modern real-time messaging application inspired by Yahoo Messenger, built with cutting-edge web and mobile technologies. Ping provides seamless cross-platform communication with a focus on real-time performance and security.
+A modern real-time messaging application inspired by Yahoo Messenger, built with Tanstack framework and React Native. Ping provides seamless cross-platform communication with a focus on real-time performance and security.
 
 ## Features
 

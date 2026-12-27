@@ -7,7 +7,6 @@ declare global {
         register: jest.Mock
         get: jest.Mock
     }
-    var structuredClone: <T>(obj: T) => T
 }
 
 // Mock Expo winter runtime (Expo 54+)

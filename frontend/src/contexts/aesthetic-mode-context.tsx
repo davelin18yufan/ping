@@ -12,9 +12,8 @@
  * ```
  */
 
-import { useStore } from "@tanstack/react-store"
-
 import { preferenceStore, setAestheticMode, type AestheticMode } from "@stores/preferenceStore"
+import { useStore } from "@tanstack/react-store"
 
 // ============================================================================
 // TYPES

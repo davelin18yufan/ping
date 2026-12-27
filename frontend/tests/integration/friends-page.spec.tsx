@@ -153,11 +153,7 @@ function AppProviders({ children }: { children: React.ReactNode }) {
     // Client must be stable across re-renders — create once per component instance
     const clientRef = React.useRef<ReturnType<typeof createTestQueryClient> | null>(null)
     if (!clientRef.current) clientRef.current = createTestQueryClient()
-    return (
-        <QueryClientProvider client={clientRef.current}>
-            {children}
-        </QueryClientProvider>
-    )
+    return <QueryClientProvider client={clientRef.current}>{children}</QueryClientProvider>
 }
 
 // ---------------------------------------------------------------------------

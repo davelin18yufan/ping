@@ -26,12 +26,7 @@ interface BurstParticle {
  * When trigger="hover" it is the parent's responsibility to remount
  * this component on hover (React key trick recommended).
  */
-export function ParticleBurst({
-    asset,
-    count = 8,
-    spread = 40,
-    trigger,
-}: ParticleBurstProps) {
+export function ParticleBurst({ asset, count = 8, spread = 40, trigger }: ParticleBurstProps) {
     const ref = useRef<HTMLCanvasElement>(null)
 
     useEffect(() => {
@@ -49,12 +44,7 @@ export function ParticleBurst({
     )
 }
 
-function burst(
-    canvas: HTMLCanvasElement | null,
-    asset: string,
-    count: number,
-    spread: number,
-) {
+function burst(canvas: HTMLCanvasElement | null, asset: string, count: number, spread: number) {
     if (!canvas) return
     if (prefersReducedMotion()) return
     const ctx = canvas.getContext("2d")

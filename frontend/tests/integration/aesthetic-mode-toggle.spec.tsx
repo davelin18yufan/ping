@@ -243,7 +243,7 @@ describe("AestheticModeToggle Component Tests", () => {
             <>
                 <AestheticModeToggle />
                 <StoreReader />
-            </>,
+            </>
         )
 
         const button = container.querySelector("button")!

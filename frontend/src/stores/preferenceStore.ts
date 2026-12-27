@@ -10,8 +10,8 @@
  *   - routes/__root.tsx (PreferenceHtmlManager)
  */
 
-import { Store } from "@tanstack/store"
 import { isValidThemeSlug, DEFAULT_THEME_SLUG, type ThemeSlug } from "@shared/themes/registry"
+import { Store } from "@tanstack/store"
 
 // ============================================================================
 // TYPES

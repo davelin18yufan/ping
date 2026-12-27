@@ -5,12 +5,11 @@
  * ThemeManifest (for effect rendering in AmbientLayer / ThemeSlot).
  */
 
-import { useStore } from "@tanstack/react-store"
-
-import { preferenceStore } from "@stores/preferenceStore"
-import { THEMES } from "@shared/themes/registry"
 import type { ThemeManifest } from "@shared/themes/engine/types"
+import { THEMES } from "@shared/themes/registry"
 import type { ThemeSlug } from "@shared/themes/registry"
+import { preferenceStore } from "@stores/preferenceStore"
+import { useStore } from "@tanstack/react-store"
 
 export function useTheme(): { slug: ThemeSlug; manifest: ThemeManifest } {
     const themeSlug = useStore(preferenceStore, (s) => s.themeSlug)

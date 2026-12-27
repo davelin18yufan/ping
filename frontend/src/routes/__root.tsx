@@ -1,3 +1,4 @@
+import { preferenceStore } from "@stores/preferenceStore"
 import { TanStackDevtools } from "@tanstack/react-devtools"
 import type { QueryClient } from "@tanstack/react-query"
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router"
@@ -10,7 +11,6 @@ import { useSessionGuard } from "@/hooks/useSessionGuard"
 import TanStackQueryDevtools from "@/integrations/tanstack-query/devtools"
 import * as TanstackQuery from "@/integrations/tanstack-query/root-provider"
 import type { AuthSession } from "@/lib/auth-client"
-import { preferenceStore } from "@stores/preferenceStore"
 
 import appCss from "../styles.css?url"
 

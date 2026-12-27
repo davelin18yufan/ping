@@ -9,26 +9,21 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthIndexRouteImport } from './routes/auth/index'
+import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as ProtectedChatsRouteImport } from './routes/_protected/chats'
-import { Route as ProtectedFriendsIndexRouteImport } from './routes/_protected/friends/index'
+import { Route as AuthIndexRouteImport } from './routes/auth/index'
 import { Route as ProtectedChatsIndexRouteImport } from './routes/_protected/chats/index'
 import { Route as ProtectedChatsConversationIdRouteImport } from './routes/_protected/chats/$conversationId'
+import { Route as ProtectedFriendsIndexRouteImport } from './routes/_protected/friends/index'
 
-const ProtectedRoute = ProtectedRouteImport.update({
-  id: '/_protected',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthIndexRoute = AuthIndexRouteImport.update({
-  id: '/auth/',
-  path: '/auth/',
+const ProtectedRoute = ProtectedRouteImport.update({
+  id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedChatsRoute = ProtectedChatsRouteImport.update({
@@ -36,10 +31,10 @@ const ProtectedChatsRoute = ProtectedChatsRouteImport.update({
   path: '/chats',
   getParentRoute: () => ProtectedRoute,
 } as any)
-const ProtectedFriendsIndexRoute = ProtectedFriendsIndexRouteImport.update({
-  id: '/friends/',
-  path: '/friends/',
-  getParentRoute: () => ProtectedRoute,
+const AuthIndexRoute = AuthIndexRouteImport.update({
+  id: '/auth/',
+  path: '/auth/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedChatsIndexRoute = ProtectedChatsIndexRouteImport.update({
   id: '/',
@@ -52,6 +47,11 @@ const ProtectedChatsConversationIdRoute =
     path: '/$conversationId',
     getParentRoute: () => ProtectedChatsRoute,
   } as any)
+const ProtectedFriendsIndexRoute = ProtectedFriendsIndexRouteImport.update({
+  id: '/friends/',
+  path: '/friends/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -108,13 +108,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_protected': {
-      id: '/_protected'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof ProtectedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -122,11 +115,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/': {
-      id: '/auth/'
-      path: '/auth'
-      fullPath: '/auth/'
-      preLoaderRoute: typeof AuthIndexRouteImport
+    '/_protected': {
+      id: '/_protected'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ProtectedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected/chats': {
@@ -136,12 +129,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedChatsRouteImport
       parentRoute: typeof ProtectedRoute
     }
-    '/_protected/friends/': {
-      id: '/_protected/friends/'
-      path: '/friends'
-      fullPath: '/friends/'
-      preLoaderRoute: typeof ProtectedFriendsIndexRouteImport
-      parentRoute: typeof ProtectedRoute
+    '/auth/': {
+      id: '/auth/'
+      path: '/auth'
+      fullPath: '/auth/'
+      preLoaderRoute: typeof AuthIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_protected/chats/': {
       id: '/_protected/chats/'
@@ -156,6 +149,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/chats/$conversationId'
       preLoaderRoute: typeof ProtectedChatsConversationIdRouteImport
       parentRoute: typeof ProtectedChatsRoute
+    }
+    '/_protected/friends/': {
+      id: '/_protected/friends/'
+      path: '/friends'
+      fullPath: '/friends/'
+      preLoaderRoute: typeof ProtectedFriendsIndexRouteImport
+      parentRoute: typeof ProtectedRoute
     }
   }
 }

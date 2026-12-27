@@ -20,6 +20,9 @@ function convertColorsForNative(colors: ColorTokens, mode: "light" | "dark") {
     const result: Record<string, string> = {}
 
     Object.entries(colors).forEach(([key, value]) => {
+        // glassBlur is a length, not a color
+        if (key === "glassBlur") return
+
         // Convert camelCase to kebab-case
         const kebabKey = key.replace(/([A-Z])/g, "-$1").toLowerCase()
         result[kebabKey] = oklchToRgb(value[mode])

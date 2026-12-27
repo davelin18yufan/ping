@@ -35,9 +35,7 @@ const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
  */
 export const getSession = createServerFn({ method: "GET" }).handler(
     async (): Promise<AuthSession | null> => {
-        const headers = getRequestHeaders()
-        const cookieHeader =
-            headers.get?.("cookie") ?? (headers as Record<string, string>)["cookie"] ?? ""
+        const cookieHeader = getRequestHeaders().get("cookie") ?? ""
 
         try {
             const res = await fetch(`${API_URL}/api/auth/get-session`, {

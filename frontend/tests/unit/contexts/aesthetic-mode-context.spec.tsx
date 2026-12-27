@@ -10,10 +10,7 @@ import { render, waitFor, fireEvent } from "@testing-library/react"
 import { useState, useEffect } from "react"
 import { describe, it, expect, beforeEach, vi } from "vitest"
 
-import {
-    useAestheticMode,
-    type AestheticMode,
-} from "@/contexts/aesthetic-mode-context"
+import { useAestheticMode, type AestheticMode } from "@/contexts/aesthetic-mode-context"
 import { preferenceStore } from "@/stores/preferenceStore"
 import { uiStore } from "@/stores/uiStore"
 
@@ -275,7 +272,7 @@ describe("Aesthetic Mode Hook Tests", () => {
             <>
                 <ModeController />
                 <StoreReader />
-            </>,
+            </>
         )
 
         expect(getByTestId("expanded").textContent).toBe("true")

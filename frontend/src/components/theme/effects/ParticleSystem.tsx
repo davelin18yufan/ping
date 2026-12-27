@@ -1,9 +1,9 @@
 "use client"
 
+import type { AmbientEffect } from "@shared/themes/engine/types"
 import { useEffect, useRef } from "react"
 
 import { useReducedMotion } from "@/hooks/useReducedMotion"
-import type { AmbientEffect } from "@shared/themes/engine/types"
 
 type ParticleSystemProps = Extract<AmbientEffect, { type: "particle-system" }>
 
@@ -104,9 +104,7 @@ export function ParticleSystem({
 
         img.onload = () => {
             if (!running) return
-            const count = Math.floor(
-                ((canvas.width * canvas.height) / 1000) * (density / 12),
-            )
+            const count = Math.floor(((canvas.width * canvas.height) / 1000) * (density / 12))
             for (let i = 0; i < count; i++) {
                 particles.push(spawnParticle(canvas, img, speed, mode))
             }
@@ -137,7 +135,7 @@ function spawnParticle(
     canvas: HTMLCanvasElement,
     img: HTMLImageElement,
     speed: [number, number],
-    mode: string,
+    mode: string
 ): Particle {
     const [minS, maxS] = speed
     const spd = minS + Math.random() * (maxS - minS)

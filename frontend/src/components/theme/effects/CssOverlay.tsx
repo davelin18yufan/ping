@@ -9,10 +9,5 @@ interface CssOverlayProps {
  * (e.g. gradient washes, texture overlays).
  */
 export function CssOverlay({ className }: CssOverlayProps) {
-    return (
-        <div
-            aria-hidden
-            className={`pointer-events-none fixed inset-0 ${className}`}
-        />
-    )
+    return <div aria-hidden className={`pointer-events-none fixed inset-0 ${className}`} />
 }

@@ -22,7 +22,7 @@ import { useEffect } from "react"
 import { conversationsQueryOptions, messagesInfiniteOptions } from "@/graphql/options/conversations"
 import { createSocketClient, getSocketClient } from "@/lib/socket"
 import { uiStore } from "@/stores/uiStore"
-import type { Conversation, Message, MessagePage } from "@/types/conversations"
+import type { Conversation, Message } from "@/types/conversations"
 
 // WeakSet guard: tracks which socket instances already have handlers attached.
 // Using WeakSet (keyed on the socket object itself) means:
@@ -94,7 +94,7 @@ export function useSocket() {
                     // Append to infinite query page
                     queryClient.setQueryData(
                         messagesInfiniteOptions(conversationId).queryKey,
-                        (old: { pages: MessagePage[]; pageParams: unknown[] } | undefined) => {
+                        (old) => {
                             if (!old) return old
                             const lastPage = old.pages[old.pages.length - 1]
                             return {
@@ -215,7 +215,7 @@ export function useSocket() {
             }) => {
                 queryClient.setQueryData(
                     messagesInfiniteOptions(conversationId).queryKey,
-                    (old: { pages: MessagePage[]; pageParams: unknown[] } | undefined) => {
+                    (old) => {
                         if (!old) return old
                         return {
                             ...old,

@@ -1,5 +1,6 @@
-import { useTheme } from "@/hooks/useTheme"
 import type { ThemeSlotName } from "@shared/themes/engine/types"
+
+import { useTheme } from "@/hooks/useTheme"
 
 import { CssOverlay } from "./effects/CssOverlay"
 import { ParticleBurst } from "./effects/ParticleBurst"

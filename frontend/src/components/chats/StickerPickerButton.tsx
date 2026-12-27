@@ -19,7 +19,10 @@ interface StickerPickerButtonProps {
     disabled?: boolean
 }
 
-export function StickerPickerButton({ conversationId, disabled = false }: StickerPickerButtonProps) {
+export function StickerPickerButton({
+    conversationId,
+    disabled = false,
+}: StickerPickerButtonProps) {
     const [isPickerOpen, setIsPickerOpen] = useState(false)
     const [activePackId, setActivePackId] = useState<string | null>(null)
     const containerRef = useRef<HTMLDivElement>(null)
@@ -104,7 +107,9 @@ export function StickerPickerButton({ conversationId, disabled = false }: Sticke
             {isPickerOpen && (
                 <div className="sticker-picker" role="menu" aria-label="Sticker picker">
                     {isPacksLoading ? (
-                        <p className="sticker-picker__empty" aria-live="polite">Loading stickers…</p>
+                        <p className="sticker-picker__empty" aria-live="polite">
+                            Loading stickers…
+                        </p>
                     ) : stickerPacks && stickerPacks.length > 0 ? (
                         <>
                             <div className="sticker-picker__tabs" role="tablist">
@@ -147,7 +152,6 @@ export function StickerPickerButton({ conversationId, disabled = false }: Sticke
                     ) : (
                         <p className="sticker-picker__empty">No stickers yet</p>
                     )}
-
                 </div>
             )}
         </div>

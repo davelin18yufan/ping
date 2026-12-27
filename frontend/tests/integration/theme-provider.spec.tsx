@@ -12,12 +12,12 @@
  * frontend — a useThemeSync hook will handle this in a future pass.
  */
 
+import type { ThemeSlug } from "@shared/themes/registry"
 import { render, act } from "@testing-library/react"
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 
 import { ThemeSlot } from "@/components/theme/ThemeSlot"
 import { preferenceStore, setTheme } from "@/stores/preferenceStore"
-import type { ThemeSlug } from "@shared/themes/registry"
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -88,9 +88,7 @@ describe("TC-F-S-09: ThemeSlot renders null when the active theme has no slot ef
     })
 
     it('returns nothing for slot "conversation-item:hover" in Frost theme', () => {
-        const { container } = render(
-            <ThemeSlot name="conversation-item:hover" trigger="mount" />,
-        )
+        const { container } = render(<ThemeSlot name="conversation-item:hover" trigger="mount" />)
         // ThemeSlot should render absolutely nothing when the theme defines no effects
         expect(container.firstChild).toBeNull()
     })
@@ -101,9 +99,7 @@ describe("TC-F-S-09: ThemeSlot renders null when the active theme has no slot ef
     })
 
     it("does not render any canvas elements when theme has no slot effects", () => {
-        const { container } = render(
-            <ThemeSlot name="conversation-item:hover" trigger="mount" />,
-        )
+        const { container } = render(<ThemeSlot name="conversation-item:hover" trigger="mount" />)
         expect(container.querySelectorAll("canvas")).toHaveLength(0)
     })
 })
@@ -152,27 +148,21 @@ describe("TC-F-S-10: ThemeSlot renders effect content when the active theme defi
     })
 
     it('renders a canvas for slot "conversation-item:hover" in Amber theme', () => {
-        const { container } = render(
-            <ThemeSlot name="conversation-item:hover" trigger="mount" />,
-        )
+        const { container } = render(<ThemeSlot name="conversation-item:hover" trigger="mount" />)
         // Amber defines particle-burst for this slot → ParticleBurst renders a canvas
         const canvas = container.querySelector("canvas")
         expect(canvas).not.toBeNull()
     })
 
     it("rendered canvas is aria-hidden (decorative)", () => {
-        const { container } = render(
-            <ThemeSlot name="conversation-item:hover" trigger="mount" />,
-        )
+        const { container } = render(<ThemeSlot name="conversation-item:hover" trigger="mount" />)
         const canvas = container.querySelector("canvas")
         expect(canvas?.getAttribute("aria-hidden")).toBe("true")
     })
 
-    it('ThemeSlot renders nothing for an undefined slot even in Amber theme', () => {
+    it("ThemeSlot renders nothing for an undefined slot even in Amber theme", () => {
         // "chat-room:bg" is not defined in Amber manifest — should still be null
-        const { container } = render(
-            <ThemeSlot name="chat-room:bg" trigger="mount" />,
-        )
+        const { container } = render(<ThemeSlot name="chat-room:bg" trigger="mount" />)
         expect(container.firstChild).toBeNull()
     })
 })
@@ -207,9 +197,7 @@ describe("Theme store reactivity", () => {
             }),
         })
 
-        const { container } = render(
-            <ThemeSlot name="conversation-item:hover" trigger="mount" />,
-        )
+        const { container } = render(<ThemeSlot name="conversation-item:hover" trigger="mount" />)
         expect(container.firstChild).toBeNull()
 
         // Switch to Amber — now the slot is defined

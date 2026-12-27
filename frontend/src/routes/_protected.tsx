@@ -18,9 +18,9 @@
 
 import { createFileRoute, Outlet, redirect, useRouterState } from "@tanstack/react-router"
 
-import { AmbientLayer } from "@/components/theme/AmbientLayer"
 import AppHeader from "@/components/shared/AppHeader"
 import { AppNavSidebar } from "@/components/shared/AppNavSidebar"
+import { AmbientLayer } from "@/components/theme/AmbientLayer"
 import { getSession } from "@/lib/getSession"
 
 export const Route = createFileRoute("/_protected")({

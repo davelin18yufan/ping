@@ -57,13 +57,13 @@ export const shadowHighlight = {
     lg: "oklch(1 0 0 / 0.12)",
 } as const
 
-export const shadows = {
+export const shadowVars = {
     ambient: "var(--shadow-ambient)",
     diffuse: "var(--shadow-diffuse)",
     deep: "var(--shadow-deep)",
 } as const
 
-export type ShadowKey = keyof typeof shadows
+export type ShadowVarKey = keyof typeof shadowVars
 
 export type GlassBlur = keyof typeof effects.glass.blur
 export type GlassOpacity = keyof typeof effects.glass.opacity

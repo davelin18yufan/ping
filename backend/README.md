@@ -123,7 +123,7 @@ Install recommended extension: `oxc.oxc-vscode`
 Create a `.env` file with:
 
 ```env
-DATABASE_URL="postgresql://user:password@localhost:5432/ping"
+DATABASE_URL="postgresql://user:password@localhost:5433/ping"
 REDIS_URL="redis://localhost:6379"
 # Add other environment variables as needed
 ```

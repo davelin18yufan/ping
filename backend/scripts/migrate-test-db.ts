@@ -23,7 +23,7 @@ if (!testUrl) {
     console.error(
         "ERROR: TEST_DATABASE_URL is not set.\n" +
             "Add it to backend/.env before running this script.\n" +
-            'Example: TEST_DATABASE_URL="postgresql://postgres:password@localhost:5432/ping_test"'
+            'Example: TEST_DATABASE_URL="postgresql://postgres:password@localhost:5433/ping_test"'
     )
     process.exit(1)
 }

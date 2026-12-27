@@ -10,6 +10,19 @@
         "eslint/no-debugger": "error",
         "eslint/eqeqeq": "error",
         "eslint/no-var": "error",
+        "eslint/no-underscore-dangle": [
+            "warn",
+            {
+                "allow": [
+                    "__brand",
+                    "__schema",
+                    "__typename",
+                    "_isAuthenticated",
+                    "_prisma",
+                    "_userId"
+                ]
+            }
+        ],
         "eslint/prefer-const": "warn",
         "eslint/func-style": "off",
         "eslint/no-magic-numbers": "off",

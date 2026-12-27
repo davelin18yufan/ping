@@ -12,7 +12,7 @@ process.env.NODE_ENV = "test"
 process.env.DATABASE_URL =
     process.env.TEST_DATABASE_URL ||
     process.env.DATABASE_URL ||
-    "postgresql://postgres:password@localhost:5432/ping_test"
+    "postgresql://postgres:password@localhost:5433/ping_test"
 
 // Better Auth configuration
 process.env.BETTER_AUTH_SECRET =

@@ -30,7 +30,7 @@
         "@apollo/client": "^4.3.12",
         "@apollo/client-integration-tanstack-start": "0.14.4-rc.0",
         "@cloudflare/vite-plugin": "^1.72.4",
-        "@sentry/tanstackstart-react": "^10.78.2",
+        "@sentry/tanstackstart-react": "^11.29.0",
         "@tailwindcss/vite": "^4.3.5",
         "@tanstack/react-devtools": "^0.9.13",
         "@tanstack/react-query": "^5.108.11",

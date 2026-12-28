@@ -174,6 +174,7 @@ export const MessageBubbleWrapper = memo(function MessageBubbleWrapper({
                     x={contextMenuPos.x}
                     y={contextMenuPos.y}
                     isPinned={isPinned}
+                    canCopy={!!message.content}
                     onAction={(action) => {
                         handleAction(action)
                         handleCloseContextMenu()

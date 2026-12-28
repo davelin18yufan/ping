@@ -128,7 +128,9 @@ export function MessageInput({ conversationId, onSend, disabled = false }: Messa
                                     {replyToMessage.sender?.name ?? "Unknown"}
                                 </span>
                                 <span className="reply-preview-strip__text">
-                                    {replyToMessage.content ?? ""}
+                                    {replyToMessage.messageType === "STICKER"
+                                        ? "[Sticker]"
+                                        : (replyToMessage.content ?? "")}
                                 </span>
                             </div>
                             <button
@@ -145,7 +147,7 @@ export function MessageInput({ conversationId, onSend, disabled = false }: Messa
                 )}
             </AnimatePresence>
 
-            <form onSubmit={handleSubmit} className="flex items-end gap-2 p-3">
+            <form onSubmit={handleSubmit} className="message-input__form flex items-end gap-2 p-3">
                 {/* Input wrapper — energy waveform lives here as a sibling */}
                 <div className="flex-1 relative message-input__field">
                     {/* Energy waveform decoration (ornate + focused only) */}

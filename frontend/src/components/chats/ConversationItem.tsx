@@ -132,9 +132,11 @@ function ConversationItemInner({
         ? ""
         : lastMsg.messageType === "IMAGE"
           ? `${senderPrefix}[Image]`
-          : ritualPreview
-            ? `${senderPrefix}${ritualPreview}`
-            : `${senderPrefix}${lastMsg.content ?? ""}`
+          : lastMsg.messageType === "STICKER"
+            ? `${senderPrefix}[Sticker]`
+            : ritualPreview
+              ? `${senderPrefix}${ritualPreview}`
+              : `${senderPrefix}${lastMsg.content ?? ""}`
 
     const truncatedPreview = truncatePreview(rawPreview)
 

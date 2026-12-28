@@ -40,6 +40,8 @@ interface MessageContextMenuProps {
     x: number
     y: number
     isPinned: boolean
+    /** False for messages without text, such as stickers */
+    canCopy: boolean
     onAction: (action: BubbleAction) => void
     onClose: () => void
 }
@@ -47,7 +49,14 @@ interface MessageContextMenuProps {
 const MENU_WIDTH = 188
 const MENU_HEIGHT = 260
 
-export function MessageContextMenu({ x, y, isPinned, onAction, onClose }: MessageContextMenuProps) {
+export function MessageContextMenu({
+    x,
+    y,
+    isPinned,
+    canCopy,
+    onAction,
+    onClose,
+}: MessageContextMenuProps) {
     const menuRef = useRef<HTMLDivElement>(null)
     const [focusIndex, setFocusIndex] = useState(-1)
 
@@ -55,7 +64,7 @@ export function MessageContextMenu({ x, y, isPinned, onAction, onClose }: Messag
     const left = Math.min(x, window.innerWidth - MENU_WIDTH - 8)
     const top = Math.min(y, window.innerHeight - MENU_HEIGHT - 8)
 
-    const items: MenuItem[] = [
+    const allItems: MenuItem[] = [
         {
             id: "reply",
             label: "回覆",
@@ -98,6 +107,7 @@ export function MessageContextMenu({ x, y, isPinned, onAction, onClose }: Messag
             ariaLabel: "Delete message",
         },
     ]
+    const items = canCopy ? allItems : allItems.filter((item) => item.id !== "copy")
 
     // Click-outside: close on mousedown outside the menu
     useEffect(() => {

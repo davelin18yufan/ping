@@ -2381,6 +2381,25 @@
         var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
 }
 
+/* In the message input at the bottom of the screen, open upward instead */
+.message-input__form .ritual-picker {
+    top: auto;
+    bottom: calc(100% + 8px);
+    right: -48px;
+    animation-name: picker-rise;
+}
+
+@keyframes picker-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 .ritual-picker__item {
     display: flex;
     flex-direction: column;
@@ -2419,8 +2438,9 @@
 
 .sticker-picker {
     position: absolute;
-    top: calc(100% + 8px);
-    right: -240%;
+    /* Opens upward: the button sits in the message input at the bottom of the screen */
+    bottom: calc(100% + 8px);
+    right: -88px;
     z-index: 60;
     width: 280px;
     background: var(--glass-background-hover);
@@ -2432,7 +2452,7 @@
         0 4px 24px var(--shadow-overlay-xl, oklch(0 0 0 / 0.25)),
         0 1px 0 var(--shadow-highlight-sm, oklch(1 0 0 / 0.06)) inset;
     padding: 8px;
-    animation: picker-appear var(--duration-fast, 150ms)
+    animation: picker-rise var(--duration-fast, 150ms)
         var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
 }
 

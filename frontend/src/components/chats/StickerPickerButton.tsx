@@ -1,5 +1,5 @@
 /**
- * StickerPickerButton ??opens a tabbed sticker picker popover.
+ * StickerPickerButton — opens a tabbed sticker picker popover.
  *
  * Click-outside mirrors RitualPickerButton: document mousedown checks
  * containment against the root container.

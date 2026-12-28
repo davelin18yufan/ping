@@ -233,7 +233,7 @@ describe("Socket.io Integration", () => {
 
         socket.connect()
 
-        await expect(waitForSocketConnect(socket, 2000)).rejects.toThrow()
+        await expect(waitForSocketConnect(socket, 2000)).rejects.toThrow("Unauthorized")
         expect(socket.connected).toBe(false)
     })
 
@@ -340,7 +340,7 @@ describe("Socket.io Integration", () => {
 
         socket.connect()
 
-        await expect(waitForSocketConnect(socket, 2000)).rejects.toThrow()
+        await expect(waitForSocketConnect(socket, 2000)).rejects.toThrow("Unauthorized")
         expect(socket.connected).toBe(false)
     })
 
@@ -370,7 +370,7 @@ describe("Socket.io Integration", () => {
 
         socket.connect()
 
-        await expect(waitForSocketConnect(socket, 2000)).rejects.toThrow()
+        await expect(waitForSocketConnect(socket, 2000)).rejects.toThrow("Unauthorized")
         expect(socket.connected).toBe(false)
     })
 

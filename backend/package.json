@@ -33,8 +33,8 @@
         "dataloader": "^2.2.3",
         "graphql": "^16.15.0",
         "graphql-yoga": "^5.24.6",
-        "hono": "^4.13.28",
-        "ioredis": "^5.11.1",
+        "hono": "^5.0.6",
+        "ioredis": "^6.2.0",
         "pg": "^8.23.1",
         "prisma": "^7.10.1",
         "socket.io": "^4.8.4"

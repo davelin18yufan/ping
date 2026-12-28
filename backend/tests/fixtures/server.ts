@@ -70,7 +70,7 @@ function createTestApp(): Hono<AppContext> {
     app.use("*", withPrisma)
 
     // Better Auth Routes
-    app.on(["POST", "GET"], "/api/auth/**", (c) => {
+    app.on(["POST", "GET"], "/api/auth/*", (c) => {
         return authHandler(c.req.raw)
     })
 

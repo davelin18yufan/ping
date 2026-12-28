@@ -7,6 +7,7 @@
  * - Session management with secure cookies
  */
 
+import { expo } from "@better-auth/expo"
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
 import { getWebOrigins } from "./origins"
@@ -103,6 +104,9 @@ export const auth = betterAuth({
             domain: cookieDomain,
         },
     },
+
+    // Mobile app sign-in: accepts the app as an origin and returns the session to it
+    plugins: [expo()],
 
     // Trust proxy in production (for secure cookies behind reverse proxy)
     trustedOrigins:

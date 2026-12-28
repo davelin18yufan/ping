@@ -281,40 +281,47 @@ type Mutation {
 
 ---
 
-#### 🔲 Feature 1.4.2 - 即時反應、貼圖、聊天室主題
+#### ⏳ Feature 1.4.2 - 即時反應、貼圖、聊天室主題
 
 | 欄位 | 內容 |
 |------|------|
-| **狀態** | 🔲 待開始（等 Feature 1.3.1 Frontend 完成後才開始）|
+| **狀態** | ⏳ 進行中：貼圖與主題的 Backend + Web 🟡 待 review（PR #51）；即時反應與 Mobile 🔲 待開始 |
 | **優先級** | P1 |
 | **負責** | Backend + Frontend + Mobile |
 | **依賴** | Feature 1.3.1 Frontend ✅ |
+| **分支** | `feature/1.4.2-sticker-packs-theme-engine` |
+| **測試規格** | `docs/Feature-1.4.2-TDD-Tests.md` ✅（貼圖 + 主題）|
 | **SDD 參考** | 待 Architect 設計（`Feature-1.4.2-SDD.md`）|
 | **預期完成日期** | 待重新評估 |
 
 **子功能分解**：
 
-**A. 即時反應（Emoji Reactions）**
+**A. 即時反應（Emoji Reactions）** — 🔲 待開始
 - Architect 設計 `MessageReaction` Prisma model（messageId, userId, emoji）
 - Backend：`addReaction` / `removeReaction` mutation + `reaction:updated` Socket.io 廣播
 - Frontend：訊息泡泡 reaction strip UI、長按/hover 選擇 emoji panel
 - Mobile：ReactionPicker（Pressable long press trigger）
 
-**B. 貼圖系統（Sticker，仿 Yahoo 即時通嗆聲娃娃）**
+**B. 貼圖系統（Sticker，仿 Yahoo 即時通嗆聲娃娃）** — 🟡 Backend + Web 待 review
+- 已完成：`stickerPacks`、`sendSticker`、Web 選單與顯示、原創「Banter」貼圖包 8 張（靜態 SVG，`bun run db:seed:stickers`）
+- 未完成：停用貼圖包（TC-S-03、TC-S-10，需新增 `isActive` 欄位與 migration）、動態貼圖、搜尋、引用與釘選列的貼圖顯示、Mobile
+- 原始規劃：
 - Architect 設計貼圖資產管理（`StickerPack`、`Sticker` models，動態 GIF/APNG）
 - Backend：`stickerPacks` query、`sendSticker` mutation（message type = STICKER）
 - Frontend：Sticker Picker UI（分頁包 + 搜尋）、內嵌動畫顯示
 - Mobile：同 Web，使用 `react-native-fast-image` 支援 GIF
 
-**C. 聊天室主題與背景（Chat Themes）**
+**C. 聊天室主題與背景（Chat Themes）** — 🟡 Backend + Web 待 review
+- 已完成：採全域主題（`User.themeSlug`）、`updateUserTheme`、Frost / Amber / Pine 與粒子效果、膠囊列主題選擇（存到帳號）
+- 未完成：自訂背景色/漸層、Mobile
+- 原始規劃：
 - Architect 設計：per-conversation 或 global 用戶偏好（儲存於 `User.chatTheme` 或 `Conversation.theme`）
 - Backend：`updateChatTheme` mutation（選擇預設主題或自訂背景色/漸層）
 - Frontend：主題選擇器 UI（與現有 aestheticMode 整合）
 - Mobile：同 Web
 
 **開始前必須**：
-- 建立測試規格文件 `Feature-1.4.2-TDD-Tests.md`
-- Architect 設計 `MessageReaction`、`StickerPack` Schema
+- 即時反應：補上測試規格，Architect 設計 `MessageReaction` Schema
 
 ---
 
@@ -453,21 +460,21 @@ type Mutation {
 | 1.0 基礎設施 | 4/4 ✅ | 170+ |
 | 1.1 認證系統 | 2/2 ✅ | 87 |
 | 1.2 UI/UX + 好友 | 2/2 ✅ | 303+ (128 backend + 175 frontend) |
-| 1.3 聊天系統 | 1.3.1 ✅ / 1.3.3 ⏳ | 22 backend + 238 frontend (1.3.1) |
-| 1.4 即時功能 | 2/3 ✅ (1.4.1 + 1.2.2 完成) | 20 + 19 |
-| **Backend 總計** | **128/128 tests** | **PR #36 已合併** |
+| 1.3 聊天系統 | 1.3.1 ✅ / 1.3.3 ⏳（Mobile 待完成）| 22 backend + 238 frontend (1.3.1) |
+| 1.4 即時功能 | 2/3 ✅ (1.4.1 + 1.2.2 完成) / 1.4.2 ⏳ | 20 + 19 + 19 (1.4.2 backend) |
+| **測試總計** | **Backend 187 / Web 331 / Mobile 100** | **PR #51 待 review** |
 
 ---
 
-**最後更新**：2026-03-27
-**當前 Sprint**：Sprint 5（Feature 1.3.1 Frontend Web ✅ → Feature 1.3.3 訊息氣泡操作 ⏳ 進行中）
-**最新進展**：Feature 1.3.1 Frontend Web 完成（63 個 Vitest 測試，238/238 全通過）。Feature 1.3.3 TDD 規格已建立（`docs/architecture/Feature-1.3.3-TDD-Tests.md`），分支 `feature/1.3.3-message-actions` 已建立，等待 Backend + Frontend 開始實作。
+**最後更新**：2026-12-28
+**當前 Sprint**：Feature 1.4.2 貼圖與主題（Backend + Web 🟡 待 review，PR #51）
+**最新進展**：貼圖與主題的 Backend + Web 完成；依賴大版本升級已併入同一分支（PR #48、#49、#50）。Feature 1.3.3 的 Backend + Web 已於 2026-03-30 合併（PR #44）。
 
 **下一步優先順序**：
-1. Feature 1.3.3 Backend：Prisma migration + 5 個 GraphQL mutations（replyToMessage, pinMessage, unpinMessage, deleteMessage, forwardMessage）
-2. Feature 1.3.3 Frontend Web：MessageBubbleWrapper + MessageContextMenu + ReplyQuoteBlock + PinnedMessageBanner + Delete/Forward modals
-3. Feature 1.3.3 Mobile：MessageBubbleWrapper.native + MessageActionSheet
-4. Feature 1.3.3 完成後 → Feature 1.4.2（Emoji Reactions）可以開始
+1. PR #51 review 與合併，之後執行 migration 和 `bun run db:seed:stickers`
+2. Feature 1.3.3 Mobile：MessageBubbleWrapper.native + MessageActionSheet
+3. Feature 1.4.2 Mobile：貼圖與主題
+4. Feature 1.4.2 即時反應：測試規格與 `MessageReaction` 設計
 
 ---
 

@@ -1,8 +1,9 @@
 import path from "node:path"
 
+import babel from "@rolldown/plugin-babel"
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
-import react from "@vitejs/plugin-react"
+import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import viteTsConfigPaths from "vite-tsconfig-paths"
 import { defineConfig } from "vitest/config"
 
@@ -13,11 +14,10 @@ export default defineConfig(({ mode }) => ({
         // Root cause: its module bundling produces a separate React instance
         // within the Vite module graph, breaking React's internal hook registry.
         mode !== "test" && tanstackStart(),
-        react({
-            babel: {
-                plugins: ["babel-plugin-react-compiler"],
-            },
-        }),
+        react(),
+        // plugin-react 6 no longer runs Babel itself, so the React Compiler
+        // needs its own Babel plugin.
+        babel({ presets: [reactCompilerPreset()] }),
         viteTsConfigPaths({
             projects: ["./tsconfig.json"],
         }),
@@ -32,8 +32,8 @@ export default defineConfig(({ mode }) => ({
         // through their own node_modules symlinks.
         dedupe: ["react", "react-dom"],
         alias: {
-            react: path.resolve(__dirname, "node_modules/react"),
-            "react-dom": path.resolve(__dirname, "node_modules/react-dom"),
+            react: path.resolve(import.meta.dirname, "node_modules/react"),
+            "react-dom": path.resolve(import.meta.dirname, "node_modules/react-dom"),
         },
     },
     test: {
@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
         include: ["tests/**/*.{test,spec}.{ts,tsx}"],
         deps: {
             optimizer: {
-                web: {
+                client: {
                     // Must be enabled so Vite pre-bundles React and testing-library
                     // into a single module each. When disabled, Vite may resolve
                     // the same package from different paths within its module graph,

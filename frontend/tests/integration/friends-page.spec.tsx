@@ -12,7 +12,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, waitFor, fireEvent, within } from "@testing-library/react"
-import { graphql, HttpResponse } from "msw"
+import { HttpResponse } from "msw"
 import React from "react"
 import { describe, it, expect, beforeEach, vi } from "vitest"
 
@@ -26,6 +26,7 @@ import {
     emptySentRequestsHandler,
     emptySearchResultsHandler,
     graphqlHandlers,
+    graphqlApi,
 } from "../mocks/graphql-handlers"
 import { mswServer } from "../mocks/server"
 
@@ -426,7 +427,7 @@ describe("TC-F-NEW-01: Search results show ACCEPTED status for friends", () => {
     it("shows Friends badge (not Add Friend) when search result is already a friend", async () => {
         // Return Carol Lin (id: "user-3") via SearchUsers mock
         mswServer.use(
-            graphql.query("SearchUsers", () => {
+            graphqlApi.query("SearchUsers", () => {
                 return HttpResponse.json({
                     data: {
                         searchUsers: [
@@ -484,7 +485,7 @@ describe("TC-F-NEW-02: Search results show PENDING_SENT for outgoing requests", 
     it("shows Pending button when search result already has a sent request", async () => {
         // Return Henry Ho (id: "user-8") via SearchUsers mock
         mswServer.use(
-            graphql.query("SearchUsers", () => {
+            graphqlApi.query("SearchUsers", () => {
                 return HttpResponse.json({
                     data: {
                         searchUsers: [
@@ -786,7 +787,7 @@ describe("TC-F-NEW-09: Modal loading state during search", () => {
     it("shows loader while fetching, hides it once results arrive", async () => {
         // Delay the SearchUsers response by 150ms to capture the in-flight state
         mswServer.use(
-            graphql.query("SearchUsers", async () => {
+            graphqlApi.query("SearchUsers", async () => {
                 await new Promise<void>((resolve) => setTimeout(resolve, 150))
                 return HttpResponse.json({ data: { searchUsers: [mockUserBob] } })
             })

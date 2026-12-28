@@ -90,9 +90,7 @@ describe("Socket.io Client Module", () => {
 
             createSocketClient()
 
-            await new Promise((resolve) => setTimeout(resolve, 100))
-
-            expect(receivedAuth).toBeDefined()
+            await vi.waitFor(() => expect(receivedAuth).toBeDefined())
         })
     })
 

@@ -11,11 +11,11 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderHook, act, waitFor } from "@testing-library/react"
-import { graphql, HttpResponse } from "msw"
+import { HttpResponse } from "msw"
 import React from "react"
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
-import { mockUserBob, mockUserCarol } from "../../mocks/graphql-handlers"
+import { graphqlApi, mockUserBob, mockUserCarol } from "../../mocks/graphql-handlers"
 import { mswServer } from "../../mocks/server"
 
 function makeClient() {
@@ -81,7 +81,7 @@ describe("TC-F-02: useSearchUsers debounces with 300ms delay", () => {
     it("does not trigger loading before 300ms elapses", async () => {
         const searchSpy = vi.fn()
         mswServer.use(
-            graphql.query("SearchUsers", () => {
+            graphqlApi.query("SearchUsers", () => {
                 searchSpy()
                 return HttpResponse.json({ data: { searchUsers: [mockUserBob] } })
             })
@@ -108,7 +108,7 @@ describe("TC-F-02: useSearchUsers debounces with 300ms delay", () => {
     it("fires only one request when user types rapidly", async () => {
         const searchSpy = vi.fn()
         mswServer.use(
-            graphql.query("SearchUsers", () => {
+            graphqlApi.query("SearchUsers", () => {
                 searchSpy()
                 return HttpResponse.json({ data: { searchUsers: [mockUserBob] } })
             })
@@ -141,7 +141,7 @@ describe("TC-F-03: Queries shorter than 2 chars skip API", () => {
     it("does not call SearchUsers for a single character", async () => {
         const searchSpy = vi.fn()
         mswServer.use(
-            graphql.query("SearchUsers", () => {
+            graphqlApi.query("SearchUsers", () => {
                 searchSpy()
                 return HttpResponse.json({ data: { searchUsers: [] } })
             })
@@ -160,7 +160,7 @@ describe("TC-F-03: Queries shorter than 2 chars skip API", () => {
     it("does not call SearchUsers for empty string", async () => {
         const searchSpy = vi.fn()
         mswServer.use(
-            graphql.query("SearchUsers", () => {
+            graphqlApi.query("SearchUsers", () => {
                 searchSpy()
                 return HttpResponse.json({ data: { searchUsers: [] } })
             })
@@ -186,7 +186,7 @@ describe("useSearchUsers loading state", () => {
     it("returns results after query resolves", async () => {
         const searchSpy = vi.fn()
         mswServer.use(
-            graphql.query("SearchUsers", () => {
+            graphqlApi.query("SearchUsers", () => {
                 searchSpy()
                 return HttpResponse.json({
                     data: { searchUsers: [mockUserBob, mockUserCarol] },
@@ -229,7 +229,7 @@ describe("useSearchUsers error handling", () => {
 
     it("populates error when API returns a GraphQL error", async () => {
         mswServer.use(
-            graphql.query("SearchUsers", () => {
+            graphqlApi.query("SearchUsers", () => {
                 return HttpResponse.json({
                     errors: [{ message: "Internal server error" }],
                 })

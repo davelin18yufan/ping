@@ -33,6 +33,8 @@ if (!hasGoogleOAuth && !hasGitHubOAuth) {
     )
 }
 
+const cookieDomain = process.env.COOKIE_DOMAIN?.trim() || undefined
+
 /**
  * Better Auth Client Instance
  *
@@ -95,9 +97,10 @@ export const auth = betterAuth({
         // Use secure cookies in production
         useSecureCookies: process.env.NODE_ENV === "production",
 
-        // Cross-site request settings
+        // Share the session with the web app when it runs on another subdomain
         crossSubDomainCookies: {
-            enabled: false,
+            enabled: !!cookieDomain,
+            domain: cookieDomain,
         },
     },
 

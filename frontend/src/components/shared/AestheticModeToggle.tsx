@@ -51,7 +51,7 @@ export function AestheticModeToggle() {
             title={isOrnate ? "Switch to Minimal mode" : "Switch to Ornate mode"}
         >
             {isOrnate ? <Minimize2 size={16} /> : <Sparkles size={16} />}
-            <span>{isOrnate ? "Minimal" : "Ornate"}</span>
+            <span className="aesthetic-toggle__label">{isOrnate ? "Minimal" : "Ornate"}</span>
         </button>
     )
 }

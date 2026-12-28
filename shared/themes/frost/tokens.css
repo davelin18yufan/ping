@@ -1,1 +1,4 @@
-/* Frost theme tokens — intentionally empty: Frost IS the default design token set */
+/* Frost is the default design token set, so it only defines its selector swatch */
+[data-theme-swatch="frost"] {
+    --swatch-color: oklch(0.6 0.18 250);
+}

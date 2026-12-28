@@ -12,6 +12,15 @@
 // Queries
 // ============================================================================
 
+export const ACCOUNT_THEME_QUERY = `
+    query AccountTheme {
+        me {
+            id
+            themeSlug
+        }
+    }
+`
+
 export const STICKER_PACKS_QUERY = `
     query StickerPacks {
         stickerPacks {

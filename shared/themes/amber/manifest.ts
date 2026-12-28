@@ -12,7 +12,7 @@ export const amberManifest: ThemeManifest = {
                 type: "particle-system",
                 mode: "rise",
                 asset: "/themes/amber/ember.svg",
-                density: 8,
+                density: 1.5,
                 speed: [0.5, 1.8],
                 sway: 20,
                 opacity: 0.7,

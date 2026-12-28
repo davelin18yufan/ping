@@ -1,0 +1,59 @@
+/**
+ * Theme selector - round swatches in the capsule header.
+ * The button is larger than the swatch so it stays easy to hit.
+ */
+
+@layer components {
+    .theme-selector {
+        display: flex;
+        align-items: center;
+    }
+
+    .theme-selector__option {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .theme-selector__option:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+    }
+
+    .theme-selector__swatch {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--swatch-color);
+        box-shadow: inset 0 0 0 1px oklch(from var(--foreground) l c h / 0.25);
+        transition:
+            transform var(--duration-fast) var(--ease-spring),
+            box-shadow var(--duration-fast) var(--ease-out);
+    }
+
+    .theme-selector__option:hover .theme-selector__swatch {
+        transform: scale(1.15);
+    }
+
+    .theme-selector__option[aria-pressed="true"] .theme-selector__swatch {
+        box-shadow:
+            0 0 0 2px var(--card),
+            0 0 0 4px var(--foreground);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .theme-selector__swatch {
+            transition: none;
+        }
+    }
+
+    [data-aesthetic="minimal"] .theme-selector__swatch {
+        transition: none;
+    }
+}

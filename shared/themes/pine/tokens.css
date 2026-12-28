@@ -1,7 +1,20 @@
+[data-theme-swatch="pine"] {
+    --swatch-color: oklch(0.8 0.18 115);
+}
+
+/* Light mode: morning forest. The primary is darker so it stays readable as text */
 [data-theme="pine"] {
-    --primary: oklch(0.80 0.18 115);
-    --primary-foreground: oklch(0.10 0 0);
+    --primary: oklch(0.47 0.1 140);
+    --primary-foreground: oklch(0.98 0 0);
+    --accent: oklch(0.47 0.1 155);
+    --background: oklch(0.96 0.02 130);
+    --ring: oklch(0.47 0.1 140);
+}
+
+.dark[data-theme="pine"] {
+    --primary: oklch(0.8 0.18 115);
+    --primary-foreground: oklch(0.1 0 0);
     --accent: oklch(0.72 0.14 140);
     --background: oklch(0.13 0.022 155);
-    --ring: oklch(0.80 0.18 115);
+    --ring: oklch(0.8 0.18 115);
 }

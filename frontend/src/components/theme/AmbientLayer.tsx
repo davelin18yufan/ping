@@ -1,3 +1,4 @@
+import { useAestheticMode } from "@/contexts/aesthetic-mode-context"
 import { useTheme } from "@/hooks/useTheme"
 
 import { CssOverlay } from "./effects/CssOverlay"
@@ -23,9 +24,10 @@ import { ParticleSystem } from "./effects/ParticleSystem"
  */
 export function AmbientLayer() {
     const { manifest } = useTheme()
+    const { isMinimal } = useAestheticMode()
     const ambient = manifest.effects?.ambient
 
-    if (!ambient || ambient.length === 0) return null
+    if (isMinimal || !ambient || ambient.length === 0) return null
 
     return (
         <>

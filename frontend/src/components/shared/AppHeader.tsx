@@ -4,10 +4,10 @@
  * Three states:
  * - MINIMAL  (scroll down)  : [● dot]  [spacer]  [avatar+status]                   ~80px
  * - DEFAULT  (top/scroll up): [● Ping] [spacer]  [avatar+status]                  ~220px
- * - EXPANDED (hover/click)  : [● Ping] [spacer]  [avatar+status] + expanded-zone  ~520px
+ * - EXPANDED (hover/click)  : [● Ping] [spacer]  [avatar+status] + expanded-zone  ~620px
  *
  * expanded-zone (single container, ONE max-width clip):
- *   [name] | [aesthetic-toggle] [theme-toggle] | [sign-out]
+ *   [name] | [aesthetic-toggle] [theme-toggle] [theme-selector] | [sign-out]
  *
  * State model (single source of truth in uiStore):
  *   headerExpanded = true   → expanded zone visible
@@ -29,6 +29,7 @@ import { AestheticModeToggle } from "@/components/shared/AestheticModeToggle"
 import { SoundWaveLoader } from "@/components/shared/SoundWaveLoader"
 import { ThemeToggle } from "@/components/shared/ThemeToggle"
 import { UserStatusAvatar } from "@/components/shared/UserStatusAvatar"
+import { ThemeSelector } from "@/components/theme/ThemeSelector"
 import { pendingRequestsQueryOptions } from "@/graphql/options/friends"
 import { useScrollDirection } from "@/hooks/useScrollDirection"
 import { sessionQueryOptions, signOut } from "@/lib/auth-client"
@@ -75,6 +76,11 @@ export default function AppHeader({ placement = "bottom-left" }: AppHeaderProps)
     // so it always reflects real cursor state even during View Transitions.
     const cursorInHeaderRef = useRef(false)
     const prevIsViewTransitioning = useRef(false)
+
+    // Header state before the current press. A tap also fires mouseenter and focus,
+    // which expand the header before the click arrives; toggling from that newer
+    // state would close it again at once.
+    const expandedBeforePressRef = useRef(false)
 
     const prevIsAuthenticated = useRef<boolean | null>(null)
     const nudgeTimeout = useRef<NodeJS.Timeout | null>(null)
@@ -178,9 +184,19 @@ export default function AppHeader({ placement = "bottom-left" }: AppHeaderProps)
                 {/* ── Logo (always visible, left) ── */}
                 <button
                     className="capsule-header__logo"
-                    onClick={() =>
-                        uiStore.setState((s) => ({ ...s, headerExpanded: !s.headerExpanded }))
-                    }
+                    onPointerDown={() => {
+                        expandedBeforePressRef.current = uiStore.state.headerExpanded
+                    }}
+                    onClick={(e) => {
+                        // detail is 0 for keyboard clicks, which have no pointerdown
+                        const isPointerClick = e.detail > 0
+                        uiStore.setState((s) => ({
+                            ...s,
+                            headerExpanded: !(isPointerClick
+                                ? expandedBeforePressRef.current
+                                : s.headerExpanded),
+                        }))
+                    }}
                     aria-label="Toggle header"
                     aria-expanded={isExpanded}
                 >
@@ -222,6 +238,7 @@ export default function AppHeader({ placement = "bottom-left" }: AppHeaderProps)
                     <div className="capsule-header__controls">
                         <AestheticModeToggle />
                         <ThemeToggle />
+                        <ThemeSelector isAuthenticated={isAuthenticated} />
                     </div>
 
                     {/* child 4: sign out */}
@@ -238,7 +255,7 @@ export default function AppHeader({ placement = "bottom-left" }: AppHeaderProps)
                             ) : (
                                 <>
                                     <LogOut size={14} aria-hidden="true" />
-                                    <span>Sign out</span>
+                                    <span className="capsule-header__sign-out-label">Sign out</span>
                                 </>
                             )}
                         </button>

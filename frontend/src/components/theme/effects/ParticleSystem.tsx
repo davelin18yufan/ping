@@ -106,7 +106,10 @@ export function ParticleSystem({
             if (!running) return
             const count = Math.floor(((canvas.width * canvas.height) / 1000) * (density / 12))
             for (let i = 0; i < count; i++) {
-                particles.push(spawnParticle(canvas, img, speed, mode))
+                const particle = spawnParticle(canvas, img, speed, mode)
+                // Start spread over the whole screen instead of as one dense wave
+                particle.y = Math.random() * canvas.height
+                particles.push(particle)
             }
             tick()
         }

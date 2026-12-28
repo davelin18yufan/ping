@@ -4,14 +4,14 @@
  * Three states:
  * - Default  : [● Ping] [spacer] [avatar+status]                    ~220px
  * - Minimal  : [●]      [spacer] [avatar+status]                    ~80px
- * - Expanded : [● Ping] [spacer] [avatar+status] ‹expanded-zone›   ~520px
+ * - Expanded : [● Ping] [spacer] [avatar+status] ‹expanded-zone›   ~620px
  *
  * expanded-zone contains (in a single flex row, no individual max-width):
- *   [name] [aesthetic-toggle] [theme-toggle] [sign-out]
+ *   [name] [aesthetic-toggle] [theme-toggle] [theme-selector] [sign-out]
  *
  * Overflow fix:
  *   A SINGLE .capsule-header__expanded-zone wraps all expanded items.
- *   max-width: 0 → 400px collapses/reveals the whole zone at once.
+ *   max-width: 0 → 490px collapses/reveals the whole zone at once.
  *   Individual items use opacity + translateX for stagger — NOT max-width.
  *   This avoids each item being independently clipped by its own max-width.
  *
@@ -210,8 +210,20 @@
     }
 
     @media (max-width: 639px) {
-        .theme-toggle__label {
+        /* Icons only, so every control fits in the expanded capsule on a phone */
+        .theme-toggle__label,
+        .aesthetic-toggle__label,
+        .capsule-header__sign-out-label,
+        .capsule-header__user-name,
+        .capsule-header__divider,
+        .capsule-header--expanded .capsule-header__logo-text {
             display: none;
+        }
+
+        /* Only the dot is left of the logo here, so keep it easy to tap */
+        .capsule-header__logo {
+            min-width: 24px;
+            min-height: 32px;
         }
     }
 
@@ -262,9 +274,9 @@
         --capsule-max-width: 80px;
     }
 
-    /* Expanded (~520px): all items visible */
+    /* Expanded (~620px): all items visible */
     .capsule-header--expanded {
-        --capsule-max-width: 520px;
+        --capsule-max-width: 620px;
         border-color: oklch(from var(--primary) l c h / 0.28);
         box-shadow:
             0 1px 0 var(--shadow-highlight-lg) inset,
@@ -370,8 +382,8 @@
     }
 
     .capsule-header--expanded .capsule-header__expanded-zone {
-        /* 400px gives plenty of room for name + 2 controls + sign-out */
-        max-width: 400px;
+        /* 490px gives plenty of room for name + 3 controls + sign-out */
+        max-width: 490px;
         pointer-events: auto;
     }
 
@@ -531,7 +543,7 @@
         }
 
         .capsule-header--expanded .capsule-header__expanded-zone {
-            max-width: 400px;
+            max-width: 490px;
         }
 
         .capsule-header--expanded .capsule-header__expanded-zone > * {

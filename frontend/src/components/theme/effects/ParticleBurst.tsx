@@ -54,6 +54,9 @@ function burst(canvas: HTMLCanvasElement | null, asset: string, count: number, s
     img.src = asset
 
     img.onload = () => {
+        // Match the drawing size to the element so particles are not stretched
+        canvas.width = canvas.clientWidth
+        canvas.height = canvas.clientHeight
         const cx = canvas.width / 2
         const cy = canvas.height / 2
 

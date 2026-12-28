@@ -158,7 +158,7 @@ export async function verifySession(
         }
 
         // Parse session token from cookie
-        const sessionToken = parseCookie(cookieHeader, "better-auth.session_token")
+        const sessionToken = getSessionToken(cookieHeader)
         if (!sessionToken) {
             return null
         }
@@ -221,6 +221,24 @@ export function parseCookie(cookieHeader: string, name: string): string | null {
     return null
 }
 
+const SESSION_COOKIE = "better-auth.session_token"
+
+/**
+ * Read the Better Auth session token from a cookie header.
+ *
+ * Better Auth adds the "__Secure-" prefix when useSecureCookies is on, which is
+ * the case in production.
+ *
+ * @param cookieHeader - Cookie header string
+ * @returns Session token or null if not found
+ */
+export function getSessionToken(cookieHeader: string): string | null {
+    return (
+        parseCookie(cookieHeader, `__Secure-${SESSION_COOKIE}`) ??
+        parseCookie(cookieHeader, SESSION_COOKIE)
+    )
+}
+
 /**
  * Verify session from cookie string (for Socket.io middleware)
  *
@@ -233,7 +251,7 @@ export function parseCookie(cookieHeader: string, name: string): string | null {
 export async function verifySessionFromCookie(cookieHeader: string): Promise<string | null> {
     try {
         // Parse session token from cookie
-        const sessionToken = parseCookie(cookieHeader, "better-auth.session_token")
+        const sessionToken = getSessionToken(cookieHeader)
         if (!sessionToken) {
             return null
         }

@@ -16,7 +16,7 @@ export type AmbientEffect =
           type: "particle-system"
           mode: "fall" | "rise" | "swarm" | "float-drift"
           asset: string
-          /** Particles per 1000px². Default 12 */
+          /** Particles per 12,000px² of screen. Default 12 */
           density?: number
           /** [min, max] speed in px/frame */
           speed?: [number, number]

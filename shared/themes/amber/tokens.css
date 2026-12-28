@@ -1,6 +1,19 @@
+[data-theme-swatch="amber"] {
+    --swatch-color: oklch(0.68 0.16 55);
+}
+
+/* Light mode: warm paper. The primary is darker so it stays readable as text */
 [data-theme="amber"] {
+    --primary: oklch(0.52 0.13 50);
+    --primary-foreground: oklch(0.98 0 0);
+    --accent: oklch(0.52 0.16 35);
+    --background: oklch(0.96 0.022 65);
+    --ring: oklch(0.52 0.13 50);
+}
+
+.dark[data-theme="amber"] {
     --primary: oklch(0.68 0.16 55);
-    --primary-foreground: oklch(0.10 0 0);
+    --primary-foreground: oklch(0.1 0 0);
     --accent: oklch(0.62 0.18 38);
     --background: oklch(0.14 0.012 30);
     --ring: oklch(0.68 0.16 55);

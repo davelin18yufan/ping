@@ -10,6 +10,7 @@ import { Moon, Sun } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { useViewTransition } from "@/hooks/use-view-transition"
+import { useHydrated } from "@/hooks/useHydrated"
 
 function getInitialTheme(): boolean {
     if (typeof window === "undefined") return true // SSR: default dark
@@ -19,12 +20,14 @@ function getInitialTheme(): boolean {
 }
 
 export function ThemeToggle() {
-    const [isDark, setIsDark] = useState(() => getInitialTheme())
+    const [storedIsDark, setIsDark] = useState(() => getInitialTheme())
+    // The server always renders dark, so the first client render has to match it
+    const isDark = useHydrated() ? storedIsDark : true
     const transition = useViewTransition()
 
     // Sync document class on mount (initial render already has correct isDark value)
     useEffect(() => {
-        document.documentElement.classList.toggle("dark", isDark)
+        document.documentElement.classList.toggle("dark", storedIsDark)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 

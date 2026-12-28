@@ -12,7 +12,7 @@ export const pineManifest: ThemeManifest = {
                 type: "particle-system",
                 mode: "swarm",
                 asset: "/themes/pine/firefly.svg",
-                density: 6,
+                density: 1,
                 speed: [0.3, 0.9],
                 sway: 60,
                 opacity: 0.8,

@@ -1,5 +1,6 @@
 import type { ThemeSlotName } from "@shared/themes/engine/types"
 
+import { useAestheticMode } from "@/contexts/aesthetic-mode-context"
 import { useTheme } from "@/hooks/useTheme"
 
 import { CssOverlay } from "./effects/CssOverlay"
@@ -28,9 +29,10 @@ interface ThemeSlotProps {
  */
 export function ThemeSlot({ name, trigger = "mount" }: ThemeSlotProps) {
     const { manifest } = useTheme()
+    const { isMinimal } = useAestheticMode()
     const slotEffects = manifest.effects?.slots?.[name]
 
-    if (!slotEffects || slotEffects.length === 0) return null
+    if (isMinimal || !slotEffects || slotEffects.length === 0) return null
 
     return (
         <>

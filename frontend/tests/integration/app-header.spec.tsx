@@ -160,6 +160,26 @@ describe("AppHeader – capsule state binding", () => {
     })
 
     /**
+     * A tap fires pointerdown, then emulated mouseenter and focus, then click
+     */
+    it("should stay open after tapping the logo on a touch screen", async () => {
+        const { container } = renderHeader()
+        const logo = container.querySelector(".capsule-header__logo")!
+        act(() => {
+            fireEvent.pointerDown(logo, { pointerType: "touch" })
+            fireEvent.mouseEnter(getHeader(container))
+            fireEvent.focus(logo)
+            fireEvent.click(logo, { detail: 1 })
+        })
+        await waitFor(() => expect(uiStore.state.headerExpanded).toBe(true))
+        act(() => {
+            fireEvent.pointerDown(logo, { pointerType: "touch" })
+            fireEvent.click(logo, { detail: 1 })
+        })
+        await waitFor(() => expect(uiStore.state.headerExpanded).toBe(false))
+    })
+
+    /**
      * T-03: Logo click CLOSES the header (toggles headerExpanded false)
      */
     it("should close the header when logo is clicked while expanded", async () => {

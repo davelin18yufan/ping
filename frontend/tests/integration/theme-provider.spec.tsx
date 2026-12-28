@@ -206,5 +206,15 @@ describe("Theme store reactivity", () => {
         })
 
         expect(container.querySelector("canvas")).not.toBeNull()
+
+        // Minimal mode removes decoration, including theme effects
+        await act(async () => {
+            preferenceStore.setState((s) => ({ ...s, aestheticMode: "minimal" }))
+        })
+        expect(container.querySelector("canvas")).toBeNull()
+
+        await act(async () => {
+            preferenceStore.setState((s) => ({ ...s, aestheticMode: "ornate" }))
+        })
     })
 })

@@ -15,6 +15,8 @@
 import { preferenceStore, setAestheticMode, type AestheticMode } from "@stores/preferenceStore"
 import { useStore } from "@tanstack/react-store"
 
+import { useHydrated } from "@/hooks/useHydrated"
+
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -33,7 +35,10 @@ export interface AestheticModeContextValue {
 // ============================================================================
 
 export function useAestheticMode(): AestheticModeContextValue {
-    const aestheticMode = useStore(preferenceStore, (s) => s.aestheticMode)
+    const isHydrated = useHydrated()
+    const storedMode = useStore(preferenceStore, (s) => s.aestheticMode)
+    // The server always renders ornate, so the first client render has to match it
+    const aestheticMode = isHydrated ? storedMode : "ornate"
 
     return {
         mode: aestheticMode,

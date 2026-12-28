@@ -763,9 +763,9 @@ export const schema = createSchema({
         """
         Update the current user's global app theme preference.
         themeSlug must be a valid registered theme slug (e.g. "frost", "amber", "pine").
-        Returns the updated themeSlug.
+        Returns the updated user.
         """
-        updateUserTheme(themeSlug: String!): String!
+        updateUserTheme(themeSlug: String!): User!
       }
 
       """

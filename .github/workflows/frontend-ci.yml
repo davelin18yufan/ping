@@ -210,15 +210,16 @@ jobs:
 
       - name: Verify build output
         run: |
-          if [ ! -d "dist" ]; then
+          if [ ! -f ".cloudflare/output/v1/config.json" ]; then
             echo "Error: Build output directory not found"
             exit 1
           fi
-          echo "Build successful - dist directory created"
+          echo "Build successful - Cloudflare build output created"
 
       - name: Archive build artifacts
         uses: actions/upload-artifact@v6
         with:
           name: build-output
-          path: frontend/dist
+          path: frontend/.cloudflare/output
+          include-hidden-files: true
           retention-days: 3

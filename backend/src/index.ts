@@ -110,7 +110,7 @@ app.use("*", withPrisma)
 // ============================================================================
 
 /**
- * All Better Auth routes are handled under /api/auth/**
+ * All Better Auth routes are handled under /api/auth/*
  *
  * Available endpoints:
  * - POST /api/auth/sign-in/social - OAuth sign-in
@@ -125,7 +125,7 @@ app.use("*", withPrisma)
  * authenticate without going through a real OAuth flow.
  * All other requests fall through to authHandler as normal.
  */
-app.on(["POST", "GET"], "/api/auth/**", async (c) => {
+app.on(["POST", "GET"], "/api/auth/*", async (c) => {
     const isDev = process.env.NODE_ENV === "development"
     const isGetSession =
         c.req.method === "GET" && new URL(c.req.url).pathname === "/api/auth/get-session"

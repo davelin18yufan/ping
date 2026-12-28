@@ -11,10 +11,13 @@
 
 import { GraphQLError } from "graphql"
 import type { GraphQLContext } from "../context"
-import type { MessageRecord, StickerPackParent, StickerParent } from "../types"
+import type { MessageRecord, StickerPackParent, StickerParent, UserRecord } from "../types"
 import { requireAuth, getParticipant, toISO } from "./utils"
 import { getIO } from "@/socket"
 import { MessageType, MessageStatusType } from "@generated/prisma/enums"
+
+/** Must match the themes registered in shared/themes/registry.ts */
+const VALID_THEME_SLUGS = new Set(["frost", "amber", "pine"])
 
 // ---------------------------------------------------------------------------
 // Query Resolvers
@@ -135,23 +138,37 @@ const Mutation = {
         _parent: unknown,
         args: { themeSlug: string },
         context: GraphQLContext
-    ): Promise<string> => {
+    ): Promise<UserRecord> => {
         const userId = requireAuth(context)
 
-        // Slug must be lowercase alphanumeric + hyphens, max 32 chars
-        if (!/^[a-z0-9-]{1,32}$/.test(args.themeSlug)) {
-            throw new GraphQLError("Invalid themeSlug format", {
-                extensions: { code: "BAD_REQUEST", status: 400 },
+        if (!VALID_THEME_SLUGS.has(args.themeSlug)) {
+            throw new GraphQLError("Unknown theme", {
+                extensions: { code: "BAD_USER_INPUT", status: 400 },
             })
         }
 
-        const updated = await context.prisma.user.update({
+        const user = await context.prisma.user.update({
             where: { id: userId },
             data: { themeSlug: args.themeSlug },
-            select: { themeSlug: true },
+            select: {
+                id: true,
+                email: true,
+                emailVerified: true,
+                name: true,
+                image: true,
+                createdAt: true,
+                updatedAt: true,
+                statusMessage: true,
+                aestheticMode: true,
+                themeSlug: true,
+            },
         })
 
-        return updated.themeSlug ?? "frost"
+        return {
+            ...user,
+            createdAt: user.createdAt.toISOString(),
+            updatedAt: user.updatedAt.toISOString(),
+        }
     },
 }
 

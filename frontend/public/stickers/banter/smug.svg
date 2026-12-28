@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
+<g transform="rotate(-4 60 62)">
+<path d="M60 22C88 22 105 42 105 68C105 92 88 102 60 102C32 102 15 92 15 68C15 42 32 22 60 22Z" fill="oklch(0.97 0.02 85)" stroke="oklch(0.97 0.02 85)" stroke-width="13" stroke-linejoin="round"/>
+<path d="M60 22C88 22 105 42 105 68C105 92 88 102 60 102C32 102 15 92 15 68C15 42 32 22 60 22Z" fill="oklch(0.97 0.02 85)" stroke="oklch(0.24 0.02 280)" stroke-width="5" stroke-linejoin="round"/>
+<path d="M24 84C34 95 47 97 60 97C73 97 86 95 96 84" fill="none" stroke="oklch(0.90 0.035 75)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 46C40 41 48 42 52 46M68 41C74 36 82 37 87 43" fill="none" stroke="oklch(0.24 0.02 280)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 58H52M68 58H86" fill="none" stroke="oklch(0.24 0.02 280)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 59A5 5 0 0 0 48 59ZM74 59A5 5 0 0 0 84 59Z" fill="oklch(0.24 0.02 280)"/><ellipse cx="29" cy="70" rx="7" ry="4.5" fill="oklch(0.80 0.12 10)"/><ellipse cx="91" cy="70" rx="7" ry="4.5" fill="oklch(0.80 0.12 10)"/><path d="M46 77C58 85 70 82 78 70" fill="none" stroke="oklch(0.24 0.02 280)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M104 10C105 18 108 21 116 22C108 23 105 26 104 34C103 26 100 23 92 22C100 21 103 18 104 10Z" fill="oklch(0.85 0.15 85)" stroke="oklch(0.24 0.02 280)" stroke-width="3" stroke-linejoin="round"/></svg>

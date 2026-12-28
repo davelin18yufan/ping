@@ -6,6 +6,7 @@
         "db:migrate": "bunx --bun prisma migrate dev --name",
         "db:migrate:test": "bun run scripts/migrate-test-db.ts",
         "db:seed": "bunx --bun prisma db seed",
+        "db:seed:stickers": "bun run scripts/seed-stickers.ts",
         "db:dev-session": "bun run scripts/dev-session.ts",
         "db:print-schema": "bun run scripts/print-schema.ts",
         "db:studio": "bunx --bun prisma studio",

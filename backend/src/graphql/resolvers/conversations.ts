@@ -1786,6 +1786,7 @@ const Mutation = {
                 content: true,
                 deletedAt: true,
                 messageType: true,
+                stickerId: true,
             },
         })
 
@@ -1819,7 +1820,8 @@ const Mutation = {
                 conversationId: args.targetConversationId,
                 senderId: userId,
                 content: srcMsg.content,
-                messageType: MessageType.TEXT,
+                messageType: srcMsg.stickerId ? MessageType.STICKER : MessageType.TEXT,
+                stickerId: srcMsg.stickerId,
             },
             select: {
                 id: true,

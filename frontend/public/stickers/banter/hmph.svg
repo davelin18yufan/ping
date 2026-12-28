@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
+<g transform="rotate(-5 60 62)">
+<path d="M60 22C88 22 105 42 105 68C105 92 88 102 60 102C32 102 15 92 15 68C15 42 32 22 60 22Z" fill="oklch(0.97 0.02 85)" stroke="oklch(0.97 0.02 85)" stroke-width="13" stroke-linejoin="round"/>
+<path d="M60 22C88 22 105 42 105 68C105 92 88 102 60 102C32 102 15 92 15 68C15 42 32 22 60 22Z" fill="oklch(0.97 0.02 85)" stroke="oklch(0.24 0.02 280)" stroke-width="5" stroke-linejoin="round"/>
+<path d="M24 84C34 95 47 97 60 97C73 97 86 95 96 84" fill="none" stroke="oklch(0.90 0.035 75)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 46L49 52M88 46L71 52" fill="none" stroke="oklch(0.24 0.02 280)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="43" cy="60" r="5" fill="oklch(0.24 0.02 280)"/><circle cx="77" cy="60" r="5" fill="oklch(0.24 0.02 280)"/><ellipse cx="29" cy="70" rx="7" ry="4.5" fill="oklch(0.80 0.12 10)"/><ellipse cx="91" cy="70" rx="7" ry="4.5" fill="oklch(0.80 0.12 10)"/><path d="M50 79C55 73 65 73 70 79" fill="none" stroke="oklch(0.24 0.02 280)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M98 14L98 24M93 19L103 19M88 26L94 30M108 28L102 32" fill="none" stroke="oklch(0.70 0.17 35)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>

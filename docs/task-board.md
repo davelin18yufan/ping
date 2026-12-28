@@ -424,18 +424,19 @@
 - [ ] **貼圖系統 (stickers / sendSticker)** — 仿 Yahoo 即時通嗆聲娃娃
   - Agent: Architect → Backend + Frontend + Mobile
   - 任務: `StickerPack`、`Sticker` models（動態 GIF/APNG）、`stickerPacks` query、`sendSticker` mutation（message type = STICKER）、Sticker Picker UI
-  - 狀態: 待規格化
+  - 狀態: 🟡 Backend + Web 待 review（PR #51）；Mobile 待開始
   - 優先度: P1
-  - 依賴: 即時反應（架構共用）
-  - 測試案例: 待 TDD 設計
+  - 未完成: 停用貼圖包（`isActive`，TC-S-03 / TC-S-10）、動態貼圖、引用與釘選列的貼圖顯示、Mobile
+  - 測試案例: `docs/Feature-1.4.2-TDD-Tests.md`
 
 - [ ] **聊天室主題/背景 (chatTheme)**
   - Agent: Architect → Backend + Frontend + Mobile
   - 任務: per-conversation 或 global 主題偏好（與 aestheticMode 整合）、`updateChatTheme` mutation、主題選擇器 UI（預設主題 + 自訂背景）
-  - 狀態: 待規格化
+  - 狀態: 🟡 Backend + Web 待 review（PR #51，全域主題 `updateUserTheme`）；Mobile 待開始
   - 優先度: P1
   - 依賴: Feature 1.2.2 updateProfile（aestheticMode 基礎）✅
-  - 測試案例: 待 TDD 設計
+  - 未完成: 自訂背景、Mobile
+  - 測試案例: `docs/Feature-1.4.2-TDD-Tests.md`
 
 #### 5.4 對話最愛/書籤（Feature 1.4.3）
 - [ ] **對話最愛 (favoriteConversation / unfavoriteConversation)**
@@ -639,8 +640,8 @@
 ```
 總功能數: 53
 已完成: 25 (專案初始化、Web/Mobile 架構、Backend 基礎建設、Better Auth、Prisma Schema、GraphQL Yoga、Socket.io、Redis、Web 前端基礎設施、Mobile 前端基礎設施、Design System、OAuth 登入流程、Session 管理、UI/UX 大改版、好友管理頁面 Frontend Web、好友系統 Backend、對話管理/群組/黑名單 Backend、在線狀態追蹤、在線狀態廣播、查詢用戶資料(me)、更新個人資料(updateProfile)、輸入狀態追蹤、輸入提示廣播、移除好友(removeFriend)、對話列表+聊天室 Frontend Web)
-進行中: 0
-待開始: 28（新增：即時反應、貼圖/嗆聲娃娃、聊天室主題）
+進行中: 2（貼圖、聊天室主題 — Backend + Web 待 review）
+待開始: 26
 完成率: 47.17%（25/53）
 
 🎉 Phase 1.0 基礎設施初始化完整完成！(4/4 features - 100%)
@@ -1071,8 +1072,15 @@ E2E Tests: 目標涵蓋主要流程
 
 **更新頻率**: 每日更新
 **維護者**: All Agents
-**最後更新**: 2026-04-03
+**最後更新**: 2026-12-28
 **最新變更**:
+  - 🟡 **Feature 1.4.2 貼圖與主題 Backend + Web 待 review（2026-12-28）— PR #51**
+    - Branch: `feature/1.4.2-sticker-packs-theme-engine`
+    - **貼圖**：`stickerPacks`、`sendSticker`、Web 選單與顯示、「Banter」貼圖包 8 張（`bun run db:seed:stickers`）
+    - **主題**：Frost / Amber / Pine、膠囊列主題選擇、存到帳號（`updateUserTheme`）
+    - **依賴升級**：PR #48、#49、#50 已併入此分支
+    - **測試**：Backend 187、Web 331、Mobile 100 全部通過
+    - **待完成**：即時反應、`isActive`（TC-S-03 / TC-S-10）、Mobile
   - 🔧 **Friends Page UX 修正 + 測試補強（2026-04-03）**
     - Branch: `feature/1.3.3-message-actions`
     - **Bug 修正**：

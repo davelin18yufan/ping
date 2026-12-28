@@ -12,7 +12,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderHook, act, waitFor } from "@testing-library/react"
-import { graphql, HttpResponse } from "msw"
+import { HttpResponse } from "msw"
 import React from "react"
 import { describe, it, expect, beforeEach } from "vitest"
 
@@ -22,6 +22,7 @@ import {
     mockFriendship,
     mockPendingRequest,
     conflictSendRequestHandler,
+    graphqlApi,
 } from "../../mocks/graphql-handlers"
 import { mswServer } from "../../mocks/server"
 
@@ -86,7 +87,7 @@ beforeEach(async () => {
 describe("useFriendActions.sendRequest", () => {
     it("returns a FriendRequest with PENDING status on success", async () => {
         mswServer.use(
-            graphql.mutation("SendFriendRequest", () => {
+            graphqlApi.mutation("SendFriendRequest", () => {
                 return HttpResponse.json({
                     data: {
                         sendFriendRequest: {
@@ -136,7 +137,7 @@ describe("useFriendActions.sendRequest", () => {
 describe("useFriendActions.acceptRequest", () => {
     it("returns a Friendship object on success", async () => {
         mswServer.use(
-            graphql.mutation("AcceptFriendRequest", () => {
+            graphqlApi.mutation("AcceptFriendRequest", () => {
                 return HttpResponse.json({ data: { acceptFriendRequest: mockFriendship } })
             })
         )
@@ -161,7 +162,7 @@ describe("useFriendActions.acceptRequest", () => {
 describe("useFriendActions.rejectRequest", () => {
     it("returns true on success", async () => {
         mswServer.use(
-            graphql.mutation("RejectFriendRequest", () => {
+            graphqlApi.mutation("RejectFriendRequest", () => {
                 return HttpResponse.json({ data: { rejectFriendRequest: true } })
             })
         )
@@ -185,7 +186,7 @@ describe("useFriendActions.rejectRequest", () => {
 describe("useFriendActions.cancelRequest", () => {
     it("returns true on success", async () => {
         mswServer.use(
-            graphql.mutation("CancelFriendRequest", () => {
+            graphqlApi.mutation("CancelFriendRequest", () => {
                 return HttpResponse.json({ data: { cancelFriendRequest: true } })
             })
         )

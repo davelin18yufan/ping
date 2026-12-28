@@ -9,7 +9,7 @@ import { mswServer } from "./mocks/server"
 // ============================================================================
 
 beforeAll(() => {
-    mswServer.listen({ onUnhandledRequest: "bypass" })
+    mswServer.listen({ onUnhandledFrame: "bypass" })
 })
 
 afterEach(() => {

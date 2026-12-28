@@ -7,6 +7,7 @@
 
 import { Server as SocketIOServer } from "socket.io"
 import { Server as BunEngine } from "@socket.io/bun-engine"
+import { getWebOrigins } from "@/lib/origins"
 import type { ClientToServerEvents, ServerToClientEvents } from "./middleware"
 import { socketAuthMiddleware } from "./middleware"
 import { registerConnectionHandlers } from "./handlers"
@@ -57,10 +58,7 @@ export function initializeSocketIO(): {
     io = new SocketIOServer<ClientToServerEvents, ServerToClientEvents>({
         // CORS configuration (match Hono settings)
         cors: {
-            origin: process.env.CORS_ORIGIN?.split(",") ?? [
-                "http://localhost:5173", // Frontend Web
-                "http://localhost:8081", // Mobile Expo
-            ],
+            origin: getWebOrigins(),
             credentials: true,
         },
         // Connection state recovery

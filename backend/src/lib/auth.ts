@@ -9,6 +9,7 @@
 
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
+import { getWebOrigins } from "./origins"
 import { prisma } from "./prisma"
 
 // Validate required environment variables
@@ -105,6 +106,7 @@ export const auth = betterAuth({
         process.env.NODE_ENV === "production"
             ? [
                   process.env.BETTER_AUTH_URL ?? "",
+                  ...getWebOrigins(),
 
                   //* mobile
                   "ping://",
@@ -123,8 +125,7 @@ export const auth = betterAuth({
                   "exp://", // Trust all Expo URLs (prefix matching)
                   "exp://**", // Trust all Expo URLs (wildcard matching)
                   "exp://192.168.*.*:*/**", // Trust 192.168.x.x IP range with any port and path
-                  "http://localhost:5173", // Frontend Web (Vite dev server) — exact origin match
-                  "http://localhost:5173/*", // Frontend Web with path wildcard
+                  ...getWebOrigins(),
               ],
 })
 

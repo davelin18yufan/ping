@@ -7,9 +7,12 @@ if (!sentryDsn) {
 } else {
     Sentry.init({
         dsn: sentryDsn,
-        // Request headers, bodies and user IPs are collected by default since v11.
-        // Restrict them with `dataCollection`:
-        // https://docs.sentry.io/platforms/javascript/configuration/options/#dataCollection
+        // Chat content is private: never send HTTP bodies or GraphQL variables.
+        // Keep in sync with the browser setup in src/router.tsx.
+        dataCollection: {
+            httpBodies: [],
+            graphQL: { document: true, variables: false },
+        },
         tracesSampleRate: 1.0,
         replaysSessionSampleRate: 1.0,
         replaysOnErrorSampleRate: 1.0,

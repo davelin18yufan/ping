@@ -15,6 +15,7 @@ import { useDisableIntrospection } from "@graphql-yoga/plugin-disable-introspect
 import { maxDepthPlugin } from "@escape.tech/graphql-armor-max-depth"
 import type { PrismaClient } from "@generated/prisma/client"
 import { authHandler, parseCookie } from "./lib/auth"
+import { getWebOrigins } from "./lib/origins"
 import { sessionMiddleware, getAuthUserId, withPrisma } from "./middleware"
 import { schema } from "./graphql/schema"
 import { buildGraphQLContext } from "./graphql/context"
@@ -91,15 +92,10 @@ if (process.env.NODE_ENV === "development") {
 }
 
 // CORS middleware
-const allowedOrigins = process.env.CORS_ORIGIN?.split(",") ?? [
-    "http://localhost:5173", // Frontend Web
-    "http://localhost:8081", // Mobile Expo
-]
-
 app.use(
     "*",
     cors({
-        origin: allowedOrigins,
+        origin: getWebOrigins(),
         allowHeaders: ["Content-Type", "Authorization"],
         allowMethods: ["POST", "GET", "OPTIONS"],
         exposeHeaders: ["Content-Length"],

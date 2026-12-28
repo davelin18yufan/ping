@@ -25,14 +25,14 @@
     },
     "dependencies": {
         "@escape.tech/graphql-armor-max-depth": "^2.4.3",
-        "@graphql-yoga/plugin-disable-introspection": "^2.25.6",
+        "@graphql-yoga/plugin-disable-introspection": "^3.2.1",
         "@prisma/adapter-pg": "^7.10.1",
         "@prisma/client": "^7.10.1",
         "@socket.io/bun-engine": "^0.1.2",
         "better-auth": "^1.7.32",
         "dataloader": "^2.2.3",
-        "graphql": "^16.15.0",
-        "graphql-yoga": "^5.24.6",
+        "graphql": "^17.1.0",
+        "graphql-yoga": "^6.2.1",
         "hono": "^5.0.6",
         "ioredis": "^6.2.0",
         "pg": "^8.23.1",
@@ -47,6 +47,9 @@
         "oxlint": "^1.99.0",
         "socket.io-client": "^4.8.4",
         "typescript": "^7.1.2"
+    },
+    "overrides": {
+        "graphql": "$graphql"
     },
     "prisma": {
         "seed": "bun run prisma/seed.ts"

@@ -69,7 +69,13 @@ const yoga = createYoga({
     logging: process.env.NODE_ENV === "development" ? "debug" : "error",
     plugins: [
         // Prevent deeply nested queries from DoS-ing the server
-        maxDepthPlugin({ n: MAX_QUERY_DEPTH }),
+        maxDepthPlugin({
+            n: MAX_QUERY_DEPTH,
+            // The plugin throws by default. GraphQL 17 no longer turns errors thrown
+            // during validation into a response, so report them instead.
+            propagateOnRejection: false,
+            onReject: [(context, error) => context?.reportError(error)],
+        }),
         // Disable introspection in production to avoid exposing schema structure
         ...(process.env.NODE_ENV === "production" ? [useDisableIntrospection()] : []),
     ],

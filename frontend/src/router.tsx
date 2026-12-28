@@ -41,6 +41,12 @@ export const getRouter = () => {
             dsn: import.meta.env.VITE_SENTRY_DSN,
             integrations: [],
             tracesSampleRate: 1.0,
+            // Chat content is private: never send HTTP bodies or GraphQL variables.
+            // Keep in sync with the server setup in instrument.server.mjs.
+            dataCollection: {
+                httpBodies: [],
+                graphQL: { document: true, variables: false },
+            },
         })
     }
 

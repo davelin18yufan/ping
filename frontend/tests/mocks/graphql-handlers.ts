@@ -12,7 +12,14 @@
  * - cancelFriendRequest mutation
  */
 
-import { graphql, HttpResponse } from "msw"
+import { HttpResponse } from "msw"
+import { graphql } from "msw/graphql"
+
+/**
+ * Handlers are scoped to an endpoint. The wildcard origin keeps them working when
+ * a local .env points VITE_GRAPHQL_ENDPOINT somewhere other than the default.
+ */
+export const graphqlApi = graphql.link("*/graphql")
 
 // ---------------------------------------------------------------------------
 // Mock data fixtures
@@ -78,7 +85,7 @@ export const mockFriendship = {
 
 export const graphqlHandlers = [
     // searchUsers — returns filtered mock users
-    graphql.query("SearchUsers", ({ variables }) => {
+    graphqlApi.query("SearchUsers", ({ variables }) => {
         const query = (variables.query as string)?.toLowerCase() ?? ""
         const results = [mockUserBob, mockUserCarol].filter(
             (u) => u.name.toLowerCase().includes(query) || u.email.toLowerCase().includes(query)
@@ -87,26 +94,26 @@ export const graphqlHandlers = [
     }),
 
     // friends — returns accepted friends list
-    graphql.query("Friends", () => {
+    graphqlApi.query("Friends", () => {
         return HttpResponse.json({ data: { friends: [mockUserBob, mockUserCarol] } })
     }),
 
     // pendingFriendRequests — returns pending incoming requests
-    graphql.query("PendingFriendRequests", () => {
+    graphqlApi.query("PendingFriendRequests", () => {
         return HttpResponse.json({
             data: { pendingFriendRequests: [mockPendingRequest, mockPendingRequest2] },
         })
     }),
 
     // sentFriendRequests — returns pending outgoing requests
-    graphql.query("SentFriendRequests", () => {
+    graphqlApi.query("SentFriendRequests", () => {
         return HttpResponse.json({
             data: { sentFriendRequests: [mockSentRequest] },
         })
     }),
 
     // sendFriendRequest mutation
-    graphql.mutation("SendFriendRequest", ({ variables }) => {
+    graphqlApi.mutation("SendFriendRequest", ({ variables }) => {
         return HttpResponse.json({
             data: {
                 sendFriendRequest: {
@@ -122,19 +129,19 @@ export const graphqlHandlers = [
     }),
 
     // acceptFriendRequest mutation
-    graphql.mutation("AcceptFriendRequest", () => {
+    graphqlApi.mutation("AcceptFriendRequest", () => {
         return HttpResponse.json({
             data: { acceptFriendRequest: mockFriendship },
         })
     }),
 
     // rejectFriendRequest mutation
-    graphql.mutation("RejectFriendRequest", () => {
+    graphqlApi.mutation("RejectFriendRequest", () => {
         return HttpResponse.json({ data: { rejectFriendRequest: true } })
     }),
 
     // cancelFriendRequest mutation
-    graphql.mutation("CancelFriendRequest", () => {
+    graphqlApi.mutation("CancelFriendRequest", () => {
         return HttpResponse.json({ data: { cancelFriendRequest: true } })
     }),
 ]
@@ -143,23 +150,23 @@ export const graphqlHandlers = [
 // Edge-case override handlers (for individual test use)
 // ---------------------------------------------------------------------------
 
-export const emptyFriendsHandler = graphql.query("Friends", () => {
+export const emptyFriendsHandler = graphqlApi.query("Friends", () => {
     return HttpResponse.json({ data: { friends: [] } })
 })
 
-export const emptyPendingRequestsHandler = graphql.query("PendingFriendRequests", () => {
+export const emptyPendingRequestsHandler = graphqlApi.query("PendingFriendRequests", () => {
     return HttpResponse.json({ data: { pendingFriendRequests: [] } })
 })
 
-export const emptySentRequestsHandler = graphql.query("SentFriendRequests", () => {
+export const emptySentRequestsHandler = graphqlApi.query("SentFriendRequests", () => {
     return HttpResponse.json({ data: { sentFriendRequests: [] } })
 })
 
-export const emptySearchResultsHandler = graphql.query("SearchUsers", () => {
+export const emptySearchResultsHandler = graphqlApi.query("SearchUsers", () => {
     return HttpResponse.json({ data: { searchUsers: [] } })
 })
 
-export const conflictSendRequestHandler = graphql.mutation("SendFriendRequest", () => {
+export const conflictSendRequestHandler = graphqlApi.mutation("SendFriendRequest", () => {
     return HttpResponse.json({
         errors: [
             {

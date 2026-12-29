@@ -10,9 +10,9 @@
  *   RitualLabelFormView — step 2: edit own + other labels for a ritual
  */
 
+import type { RitualTypeId } from "@shared/chat/ritualLabels"
 import { ChevronRight } from "lucide-react"
 
-import type { RitualTypeId } from "@/lib/ritualLabels"
 import { SELECTABLE_RITUALS } from "@/lib/rituals"
 
 export type PanelView = "main" | "ritualList" | "chatSettings" | RitualTypeId

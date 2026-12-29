@@ -18,11 +18,7 @@
  *   - Blocking                (blockUser, unblockUser)
  */
 
-import {
-    CONVERSATION_BASIC_FIELDS,
-    MESSAGE_FIELDS,
-    USER_CONVERSATION_FIELDS,
-} from "../fragments/conversations"
+import { CONVERSATION_BASIC_FIELDS, MESSAGE_FIELDS, USER_CONVERSATION_FIELDS } from "./fragments"
 
 // ============================================================================
 // Queries

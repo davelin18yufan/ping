@@ -59,7 +59,7 @@
 | 層 | 工具 | 規則 |
 |----|------|------|
 | Backend | `bun:test` | 使用 `ping_test` |
-| Shared | Vitest（由 `frontend` 執行） | 純函式，不 mock |
+| Shared | Vitest（由 `frontend` 執行），契約測試用 `bun:test` | 純函式，不 mock |
 | Mobile | Jest + React Native Testing Library | 只 mock 邊界：`fetch`、`socket.io-client`、`expo-*`。不 mock `graphqlFetch` 或自己的 hook，才抓得到 P-3 到 P-5 這類問題 |
 
 **契約測試**：TC-S-M-06 用後端真正的 schema 驗證每一個共用查詢，防止欄位或回傳型別再次對不上。
@@ -87,7 +87,7 @@
 
 ---
 
-## 六、Shared（`shared/chat/`，測試放 `frontend/tests/unit/chat/`）
+## 六、Shared（`shared/chat/`，測試放 `frontend/tests/unit/chat/`，TC-S-M-06 放 `backend/tests/integration/`）
 
 ### TC-S-M-01：新訊息加入快取
 - **期望**：出現在正確的對話，順序由舊到新，不影響其他對話

@@ -12,7 +12,7 @@
  *   5. Feed source data into `buildItems()` sorted by timestamp
  */
 
-import type { Message } from "./conversations"
+import type { Message } from "@shared/chat/types"
 
 // ─── Individual item interfaces ───────────────────────────────────────────────
 

@@ -5,19 +5,14 @@
  * for type-safe, reusable cache configurations.
  *
  * Follows TanStack Query v5 best practices with proper staleTime and gcTime.
- * All operations (queries + mutations) are imported from operations/conversations.
+ * All operations (queries + mutations) are imported from @shared/chat/operations.
  */
 
+import { CONVERSATION_QUERY, CONVERSATIONS_QUERY, MESSAGES_QUERY } from "@shared/chat/operations"
+import type { Conversation, MessagePage, MessagePageParam } from "@shared/chat/types"
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 
 import { graphqlFetch } from "@/lib/graphql-client"
-import type { Conversation, MessagePage, MessagePageParam } from "@/types/conversations"
-
-import {
-    CONVERSATION_QUERY,
-    CONVERSATIONS_QUERY,
-    MESSAGES_QUERY,
-} from "../operations/conversations"
 
 // Re-export mutations so useMutation hooks import from one place
 export {
@@ -41,7 +36,7 @@ export {
     UNPIN_CONVERSATION_MUTATION,
     UNPIN_MESSAGE_MUTATION,
     UPDATE_GROUP_SETTINGS_MUTATION,
-} from "../operations/conversations"
+} from "@shared/chat/operations"
 
 // ============================================================================
 // Query Options Factories (v5 pattern with queryOptions())

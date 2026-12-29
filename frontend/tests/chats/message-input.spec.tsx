@@ -20,12 +20,11 @@
  * - TC-F-30: visibilitychange hidden emits "user:away"
  */
 
+import type { Conversation } from "@shared/chat/types"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react"
 import React from "react"
 import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from "vitest"
-
-import type { Conversation } from "@/types/conversations"
 
 // ---------------------------------------------------------------------------
 // Module mocks

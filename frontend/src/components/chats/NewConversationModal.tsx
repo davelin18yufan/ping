@@ -17,6 +17,7 @@
  *   - Focus trap is handled by the dialog element structure
  */
 
+import type { Conversation } from "@shared/chat/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { X } from "lucide-react"
@@ -28,7 +29,6 @@ import { friendsListQueryOptions } from "@/graphql/options/friends"
 import { graphqlFetch } from "@/lib/graphql-client"
 import { cn } from "@/lib/utils"
 import { uiStore } from "@/stores/uiStore"
-import type { Conversation } from "@/types/conversations"
 import type { User } from "@/types/friends"
 
 import { FriendPickerSearch } from "./FriendPickerSearch"
@@ -65,7 +65,9 @@ export function NewConversationModal({
         mutationFn: (userId: string) =>
             graphqlFetch<{ getOrCreateConversation: Conversation }>(
                 GET_OR_CREATE_CONVERSATION_MUTATION,
-                { userId }
+                {
+                    userId,
+                }
             ),
         onSuccess: (data) => {
             void queryClient.invalidateQueries({ queryKey: ["conversations"] })

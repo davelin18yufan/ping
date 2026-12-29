@@ -1,26 +1,23 @@
 /**
- * rituals.ts — single source of truth for all ritual metadata.
+ * rituals.ts — ritual metadata for the web app.
  *
- * Every ritual's display name, color token, icon, sender animation,
- * incoming overlay config, conversation list preview, and default labels
- * are defined once here. Adding a new ritual requires one entry in
- * RITUAL_DEFINITIONS — no other files need to be updated for the data layer.
+ * Names and labels are shared with mobile and come from @shared/chat/rituals.
+ * This file adds the icon, colors and animations. A new ritual needs one entry
+ * in each.
  *
  * Usage:
  *   import { RITUAL_MAP, SELECTABLE_RITUALS } from "@/lib/rituals"
  *   const def = RITUAL_MAP.get("APOLOGY")
  */
 
+import { RITUAL_TEXTS } from "@shared/chat/rituals"
+import type { RitualText } from "@shared/chat/rituals"
 import type { LucideIcon } from "lucide-react"
 import { Flame, Heart, HeartCrack, HelpCircle, PartyPopper, XCircle, Zap } from "lucide-react"
 
 // ─── Definition interface ─────────────────────────────────────────────────────
 
-export interface RitualDef {
-    /** Backend MessageType string */
-    readonly id: string
-    /** Chinese display name (used in picker and settings) */
-    readonly zh: string
+interface RitualVisuals {
     /** CSS color token reference, e.g. "var(--ritual-apology)" */
     readonly color: string
     /** Lucide icon component — rendered at whichever size the consumer needs */
@@ -40,24 +37,14 @@ export interface RitualDef {
      * handles this ritual type. Omit if a dedicated component handles it.
      */
     readonly overlayFallbackText?: string
-    /** Conversation list preview label, e.g. "[Apology]" */
-    readonly previewLabel: string
-    /** Default in-chat event label when the current user sent it */
-    readonly labelOwn: string
-    /** Default in-chat event label when someone else sent it */
-    readonly labelOther: (name: string) => string
-    /** Group conversation override for labelOwn (omit = use labelOwn) */
-    readonly groupLabelOwn?: string
-    /** Group conversation override for labelOther (omit = use labelOther) */
-    readonly groupLabelOther?: (name: string) => string
 }
+
+export type RitualDef = RitualText & RitualVisuals
 
 // ─── Registry ─────────────────────────────────────────────────────────────────
 
-export const RITUAL_DEFINITIONS: RitualDef[] = [
-    {
-        id: "SONIC_PING",
-        zh: "Sonic Ping",
+const RITUAL_VISUALS: Record<RitualText["id"], RitualVisuals> = {
+    SONIC_PING: {
         color: "var(--ritual-nudge)",
         icon: Zap,
         selectable: false,
@@ -66,13 +53,8 @@ export const RITUAL_DEFINITIONS: RitualDef[] = [
         overlayCssClass: "ritual-overlay--nudge",
         overlayDuration: 1600,
         overlayFallbackText: "Anybody home?",
-        previewLabel: "[Sonic Ping]",
-        labelOwn: "You sent a Sonic Ping",
-        labelOther: (n) => `${n} sent a Sonic Ping`,
     },
-    {
-        id: "APOLOGY",
-        zh: "道歉",
+    APOLOGY: {
         color: "var(--ritual-apology)",
         icon: HeartCrack,
         selectable: true,
@@ -80,14 +62,8 @@ export const RITUAL_DEFINITIONS: RitualDef[] = [
         senderDuration: 650,
         overlayCssClass: "ritual-overlay--apology",
         overlayDuration: 5000,
-        previewLabel: "[Apology]",
-        labelOwn: "你道歉了",
-        labelOther: (n) => `${n} 說對不起`,
-        groupLabelOther: (n) => `${n} 道歉了`,
     },
-    {
-        id: "CELEBRATE",
-        zh: "恭喜",
+    CELEBRATE: {
         color: "var(--ritual-celebrate)",
         icon: PartyPopper,
         selectable: true,
@@ -95,15 +71,8 @@ export const RITUAL_DEFINITIONS: RitualDef[] = [
         senderDuration: 550,
         overlayCssClass: "ritual-overlay--celebrate",
         overlayDuration: 1800,
-        previewLabel: "[Celebrate]",
-        labelOwn: "你恭喜了對方",
-        labelOther: (n) => `${n} 恭喜你`,
-        groupLabelOwn: "你恭喜大家",
-        groupLabelOther: (n) => `${n} 說恭喜`,
     },
-    {
-        id: "TAUNT",
-        zh: "嗆聲",
+    TAUNT: {
         color: "var(--ritual-taunt)",
         icon: Flame,
         selectable: true,
@@ -111,15 +80,8 @@ export const RITUAL_DEFINITIONS: RitualDef[] = [
         senderDuration: 380,
         overlayCssClass: "ritual-overlay--taunt",
         overlayDuration: 1600,
-        previewLabel: "[Taunt]",
-        labelOwn: "你嗆了對方",
-        labelOther: (n) => `${n} 嗆了你`,
-        groupLabelOwn: "你嗆聲了",
-        groupLabelOther: (n) => `${n} 嗆聲了`,
     },
-    {
-        id: "LONGING",
-        zh: "思念",
+    LONGING: {
         color: "var(--ritual-reconcile)",
         icon: Heart,
         selectable: true,
@@ -128,15 +90,8 @@ export const RITUAL_DEFINITIONS: RitualDef[] = [
         overlayCssClass: "ritual-overlay--longing",
         overlayDuration: 1600,
         overlayFallbackText: "♥",
-        previewLabel: "[Miss you]",
-        labelOwn: "你想對方了",
-        labelOther: (n) => `${n} 想你了`,
-        groupLabelOwn: "你想大家了",
-        groupLabelOther: (n) => `${n} 想大家了`,
     },
-    {
-        id: "QUESTION",
-        zh: "疑問",
+    QUESTION: {
         color: "var(--ritual-question)",
         icon: HelpCircle,
         selectable: true,
@@ -144,15 +99,8 @@ export const RITUAL_DEFINITIONS: RitualDef[] = [
         senderDuration: 480,
         overlayCssClass: "ritual-overlay--question",
         overlayDuration: 1600,
-        previewLabel: "[Hey?]",
-        labelOwn: "你問: 幹嘛？",
-        labelOther: (n) => `${n} 問: 幹嘛？`,
-        groupLabelOwn: "你問了",
-        groupLabelOther: (n) => `${n} 問了`,
     },
-    {
-        id: "REJECTION",
-        zh: "拒絕",
+    REJECTION: {
         color: "var(--ritual-reject)",
         icon: XCircle,
         selectable: true,
@@ -161,42 +109,21 @@ export const RITUAL_DEFINITIONS: RitualDef[] = [
         overlayCssClass: "ritual-overlay--rejection",
         overlayDuration: 1600,
         overlayFallbackText: "No",
-        previewLabel: "[Rejected]",
-        labelOwn: "你拒絕了",
-        labelOther: (n) => `${n} 拒絕了`,
-        groupLabelOwn: "你拒絕了",
-        groupLabelOther: (n) => `${n} 拒絕了`,
     },
-]
+}
+
+export const RITUAL_DEFINITIONS: RitualDef[] = RITUAL_TEXTS.map((text) => ({
+    ...text,
+    ...RITUAL_VISUALS[text.id],
+}))
 
 // ─── Derived lookups ──────────────────────────────────────────────────────────
 
 /** O(1) map from ritual id → RitualDef */
-export const RITUAL_MAP = new Map(RITUAL_DEFINITIONS.map((r) => [r.id, r]))
+export const RITUAL_MAP = new Map<string, RitualDef>(RITUAL_DEFINITIONS.map((r) => [r.id, r]))
 
 /** Only the rituals that appear in the picker (excludes SONIC_PING) */
 export const SELECTABLE_RITUALS = RITUAL_DEFINITIONS.filter((r) => r.selectable)
 
-/** O(1) set of selectable ids — used by isRitualForm */
-const SELECTABLE_IDS_SET = new Set(SELECTABLE_RITUALS.map((r) => r.id))
-
 /** All ritual id strings (including SONIC_PING) */
 export const RITUAL_IDS = RITUAL_DEFINITIONS.map((r) => r.id) as readonly string[]
-
-/** O(1) map from ritual id → Chinese name */
-export const RITUAL_ZH_MAP = new Map(RITUAL_DEFINITIONS.map((r) => [r.id, r.zh]))
-
-// ─── Types ───────────────────────────────────────────────────────────────────
-
-/** Union of the selectable ritual ids (excludes SONIC_PING) */
-export type RitualTypeId = "APOLOGY" | "CELEBRATE" | "TAUNT" | "LONGING" | "QUESTION" | "REJECTION"
-
-// ─── Type-guards ─────────────────────────────────────────────────────────────
-
-/**
- * Type-guard: is this panel navigation value a selectable ritual form id?
- * Used by DirectInfoPanel / GroupInfoPanel to narrow PanelView → RitualTypeId.
- */
-export function isRitualForm(v: string): v is RitualTypeId {
-    return SELECTABLE_IDS_SET.has(v)
-}

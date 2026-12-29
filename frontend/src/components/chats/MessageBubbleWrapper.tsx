@@ -22,13 +22,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useStore } from "@tanstack/react-store"
 // Hover cluster removed — actions available via right-click context menu only
+import type { Message } from "@shared/chat/types"
 import { memo, useCallback, useState } from "react"
 
 import { PIN_MESSAGE_MUTATION, UNPIN_MESSAGE_MUTATION } from "@/graphql/options/conversations"
 import { graphqlFetch } from "@/lib/graphql-client"
 import { dispatchScrollToMessage } from "@/lib/utils"
 import { chatStore, setReplyToMessage, toggleMessageSelected } from "@/stores/chatStore"
-import type { Message } from "@/types/conversations"
 
 import { DeleteMessageModal } from "./DeleteMessageModal"
 import { ForwardPickerModal } from "./ForwardPickerModal"

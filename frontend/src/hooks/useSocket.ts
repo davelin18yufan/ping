@@ -9,20 +9,21 @@
  * listeners.
  *
  * Handlers patch TanStack Query cache in-place for zero-latency UI updates:
- *  - message:new        → append to infinite pages + patch conversation list
+ *  - message:new        → add to its conversation + update conversation list
  *  - presence:changed   → update uiStore.presenceMap
  *  - typing:update      → update uiStore.typingMap
  *  - participant:changed → invalidate affected conversation query
  *  - sync:required      → invalidate messages for each affected conversation
  */
 
+import { addMessage, toMessage, updateConversationsWithMessage } from "@shared/chat/cache"
+import type { MessagePayload } from "@shared/chat/cache"
 import { useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
 
 import { conversationsQueryOptions, messagesInfiniteOptions } from "@/graphql/options/conversations"
 import { createSocketClient, getSocketClient } from "@/lib/socket"
 import { uiStore } from "@/stores/uiStore"
-import type { Conversation, Message } from "@/types/conversations"
 
 // WeakSet guard: tracks which socket instances already have handlers attached.
 // Using WeakSet (keyed on the socket object itself) means:
@@ -30,7 +31,7 @@ import type { Conversation, Message } from "@/types/conversations"
 //   - New instance after reconnect → not in the set → handlers re-attached correctly
 const attachedSockets = new WeakSet<object>()
 
-export function useSocket() {
+export function useSocket(currentUserId: string) {
     const queryClient = useQueryClient()
 
     useEffect(() => {
@@ -42,93 +43,34 @@ export function useSocket() {
 
         // ------------------------------------------------------------------
         // message:new
-        // Appends the incoming message to the correct infinite query page and
-        // increments unreadCount on the conversation list unless the conversation
-        // is currently active (already being viewed by the user).
+        // Adds the message to its conversation and updates the conversation list.
         // ------------------------------------------------------------------
-        socket.on(
-            "message:new",
-            ({
-                message,
-                conversationId,
-            }: {
-                message: Record<string, unknown>
-                conversationId: string
-            }) => {
-                // Backend sends senderId string; we need sender: ConversationUser
-                const conversations = queryClient.getQueryData<Conversation[]>(
-                    conversationsQueryOptions.queryKey
-                )
-                const conv = conversations?.find((c) => c.id === conversationId)
-                const senderId =
-                    (message.sender as { id?: string } | undefined)?.id ??
-                    (message.senderId as string | undefined) ??
-                    ""
-                const participant = conv?.participants.find((p) => p.user.id === senderId)
+        socket.on("message:new", (event: { message: MessagePayload; conversationId: string }) => {
+            const { conversationId } = event
+            const conversations = queryClient.getQueryData(conversationsQueryOptions.queryKey)
+            const message = toMessage(event.message, conversations)
 
-                const enrichedMessage: Message = {
-                    id: message.id as string,
-                    conversationId: message.conversationId as string,
-                    content: message.content as string | null,
-                    messageType: message.messageType as Message["messageType"],
-                    imageUrl: message.imageUrl as string | null,
-                    sticker: (message.sticker as Message["sticker"] | undefined) ?? null,
-                    createdAt: message.createdAt as string,
-                    status: message.status as Message["status"],
-                    sender: participant?.user ?? {
-                        id: senderId,
-                        name: "Unknown",
-                        email: "",
-                        image: null,
-                        isOnline: false,
-                    },
-                }
-
-                // STICKER messages arrive without a hydrated sticker object from the
-                // backend broadcast. Optimistically appending them would cause a blank
-                // bubble until the refetch completes. Skip the optimistic append and
-                // invalidate immediately so the query refetches the complete record.
-                if (enrichedMessage.messageType === "STICKER" && !enrichedMessage.sticker) {
-                    void queryClient.invalidateQueries({ queryKey: ["messages", conversationId] })
-                } else {
-                    // Append to infinite query page
-                    queryClient.setQueryData(
-                        messagesInfiniteOptions(conversationId).queryKey,
-                        (old) => {
-                            if (!old) return old
-                            const lastPage = old.pages[old.pages.length - 1]
-                            return {
-                                ...old,
-                                pages: [
-                                    ...old.pages.slice(0, -1),
-                                    {
-                                        ...lastPage,
-                                        messages: [...lastPage.messages, enrichedMessage],
-                                    },
-                                ],
-                            }
-                        }
-                    )
-                }
-
-                // Patch conversation list
-                queryClient.setQueryData(
-                    conversationsQueryOptions.queryKey,
-                    (old: Conversation[] | undefined) => {
-                        if (!old) return old
-                        return old.map((conv) => {
-                            if (conv.id !== conversationId) return conv
-                            const isActive = uiStore.state.activeConversationId === conversationId
-                            return {
-                                ...conv,
-                                lastMessage: enrichedMessage,
-                                unreadCount: isActive ? conv.unreadCount : conv.unreadCount + 1,
-                            }
-                        })
-                    }
+            // Stickers are broadcast without their image, so load the full message
+            // instead of showing an empty bubble.
+            if (message.messageType === "STICKER" && !message.sticker) {
+                void queryClient.invalidateQueries({ queryKey: ["messages", conversationId] })
+            } else {
+                queryClient.setQueryData(messagesInfiniteOptions(conversationId).queryKey, (old) =>
+                    addMessage(old, message)
                 )
             }
-        )
+
+            if (!conversations) return
+            const updated = updateConversationsWithMessage(conversations, message, {
+                currentUserId,
+                activeConversationId: uiStore.state.activeConversationId,
+            })
+            if (updated) {
+                queryClient.setQueryData(conversationsQueryOptions.queryKey, updated)
+            } else {
+                void queryClient.invalidateQueries({ queryKey: ["conversations"] })
+            }
+        })
 
         // ------------------------------------------------------------------
         // presence:changed
@@ -315,7 +257,7 @@ export function useSocket() {
         // module-level singleton and its handlers must stay alive for the
         // entire session. Listeners are naturally cleaned up when the socket
         // is disconnected and the instance is garbage-collected.
-    }, [queryClient])
+    }, [queryClient, currentUserId])
 
     // Return only the existing instance — never create the socket here.
     // createSocketClient() is called exclusively inside useEffect (client-only)

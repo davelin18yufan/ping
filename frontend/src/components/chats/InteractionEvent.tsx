@@ -16,12 +16,11 @@
  *   3. Call <InteractionEvent icon={...} label={...} colorVar="var(--ritual-xxx)" />
  */
 
+import { formatMessageTime } from "@shared/chat/format"
+import type { ConversationType, Message } from "@shared/chat/types"
 import { motion } from "motion/react"
 import { memo } from "react"
 import type { ReactNode } from "react"
-
-import { formatMessageTime } from "@/lib/utils"
-import type { ConversationType, Message } from "@/types/conversations"
 
 // ─── Motion config — hoisted outside component (rule: rendering-hoist-jsx)
 // Avoids creating a new object literal on every render.

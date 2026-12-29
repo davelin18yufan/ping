@@ -15,6 +15,7 @@
  *   List: FriendItem rows (All) or PendingRequestCard rows (Pending)
  */
 
+import type { Conversation } from "@shared/chat/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { UserPlus, Users } from "lucide-react"
@@ -34,7 +35,6 @@ import {
 import { graphqlFetch } from "@/lib/graphql-client"
 import { cn } from "@/lib/utils"
 import { uiStore } from "@/stores/uiStore"
-import type { Conversation } from "@/types/conversations"
 import type { FriendshipStatus } from "@/types/friends"
 
 type FriendFilter = "all" | "pending"
@@ -68,7 +68,9 @@ export function FriendsPage() {
         mutationFn: (userId: string) =>
             graphqlFetch<{ getOrCreateConversation: Conversation }>(
                 GET_OR_CREATE_CONVERSATION_MUTATION,
-                { userId }
+                {
+                    userId,
+                }
             ),
         onSuccess: (data) => {
             void queryClient.invalidateQueries({ queryKey: ["conversations"] })

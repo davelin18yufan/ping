@@ -17,6 +17,7 @@
  *   - prefers-reduced-motion: animation is suppressed via CSS.
  */
 
+import type { Message } from "@shared/chat/types"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Zap } from "lucide-react"
 import * as React from "react"
@@ -26,7 +27,6 @@ import {
     conversationsQueryOptions,
 } from "@/graphql/options/conversations"
 import { graphqlFetch } from "@/lib/graphql-client"
-import type { Message } from "@/types/conversations"
 
 interface SonicPingButtonProps {
     conversationId: string

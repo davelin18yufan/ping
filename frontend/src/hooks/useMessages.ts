@@ -16,31 +16,16 @@
  * @param conversationId - The conversation to load messages for.
  */
 
+import { flattenMessages } from "@shared/chat/cache"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 
 import { messagesInfiniteOptions } from "@/graphql/options/conversations"
-import type { Message } from "@/types/conversations"
 
 export function useMessages(conversationId: string) {
     const query = useInfiniteQuery(messagesInfiniteOptions(conversationId))
 
-    // Flatten all pages and sort ascending (oldest → newest).
-    // The backend returns pages in DESC order (newest first) for initial load,
-    // so we sort by createdAt to ensure VList renders oldest at top and newest
-    // at the bottom — allowing scrollToIndex(length-1) to land on the newest.
-    const messages = useMemo(
-        () =>
-            (query.data
-                ? query.data.pages
-                      .flatMap((page) => page.messages)
-                      .sort(
-                          (a, b) =>
-                              new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-                      )
-                : []) as Message[],
-        [query.data]
-    )
+    const messages = useMemo(() => flattenMessages(query.data), [query.data])
 
     return {
         ...query,

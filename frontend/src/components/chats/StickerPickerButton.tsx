@@ -5,6 +5,7 @@
  * containment against the root container.
  */
 
+import type { Message, StickerPack } from "@shared/chat/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Sticker as StickerIcon } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -12,7 +13,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { SEND_STICKER_MUTATION, STICKER_PACKS_QUERY } from "@/graphql/operations/user"
 import { conversationsQueryOptions } from "@/graphql/options/conversations"
 import { graphqlFetch } from "@/lib/graphql-client"
-import type { Message, StickerPack } from "@/types/conversations"
 
 interface StickerPickerButtonProps {
     conversationId: string

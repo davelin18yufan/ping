@@ -1,6 +1,5 @@
+import type { Message } from "@shared/chat/types"
 import { Store } from "@tanstack/store"
-
-import type { Message } from "@/types/conversations"
 
 export interface ChatState {
     currentConversationId: string | null

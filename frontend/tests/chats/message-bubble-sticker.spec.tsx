@@ -2,13 +2,13 @@
  * Sticker message Tests — Feature 1.4.2 (TC-F-S-05, TC-F-S-06)
  */
 
+import type { Message } from "@shared/chat/types"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { fireEvent, render, screen } from "@testing-library/react"
 import React from "react"
 import { describe, expect, it, vi } from "vitest"
 
 import { MessageBubbleWrapper } from "@/components/chats/MessageBubbleWrapper"
-import type { Message } from "@/types/conversations"
 
 vi.mock("motion/react", () => ({
     motion: {

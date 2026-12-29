@@ -14,8 +14,9 @@
  *   - min-w-0 on flex children for text truncation.
  */
 
+import type { MessageReplyTo } from "@shared/chat/types"
+
 import { cn } from "@/lib/utils"
-import type { MessageReplyTo } from "@/types/conversations"
 
 interface ReplyQuoteBlockProps {
     replyTo: MessageReplyTo

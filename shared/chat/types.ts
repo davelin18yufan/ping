@@ -2,11 +2,8 @@
  * TypeScript interfaces for the Conversations feature.
  * Mirrors the GraphQL schema defined in the SDD.
  *
- * The base User type is imported from the friends feature.
- * ConversationUser extends it with the real-time presence field.
+ * Used by web and mobile.
  */
-
-import type { User } from "@/types/friends"
 
 // ============================================================================
 // Enum-style union types (matching GraphQL enums)
@@ -14,17 +11,24 @@ import type { User } from "@/types/friends"
 
 export type ConversationType = "ONE_TO_ONE" | "GROUP"
 
-export type MessageType = "TEXT" | "IMAGE" | "STICKER" | "SONIC_PING"
+/** Rituals a user can pick. SONIC_PING has its own button. */
+export type RitualTypeId = "APOLOGY" | "CELEBRATE" | "TAUNT" | "LONGING" | "QUESTION" | "REJECTION"
+
+export type MessageType = "TEXT" | "IMAGE" | "STICKER" | "SONIC_PING" | RitualTypeId
 
 export type MessageStatusType = "SENT" | "DELIVERED" | "READ"
 
 export type ParticipantRole = "OWNER" | "MEMBER"
 
 // ============================================================================
-// Extended User with presence field (used inside conversation payloads)
+// User with presence field (used inside conversation payloads)
 // ============================================================================
 
-export type ConversationUser = User & {
+export interface ConversationUser {
+    id: string
+    name: string
+    email: string
+    image: string | null
     isOnline: boolean
 }
 

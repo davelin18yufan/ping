@@ -10,6 +10,14 @@
  *   - Confirmation dialog uses role="alertdialog" + aria-modal + aria-labelledby.
  */
 
+import {
+    DEFAULT_RITUAL_LABELS,
+    RITUAL_ZH_MAP,
+    isRitualForm,
+    mergeRitualLabel,
+} from "@shared/chat/ritualLabels"
+import type { RitualTypeId } from "@shared/chat/ritualLabels"
+import type { ConversationParticipant, RitualLabel } from "@shared/chat/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { Ban, ChevronLeft, ChevronRight, X } from "lucide-react"
@@ -22,14 +30,6 @@ import {
     conversationQueryOptions,
 } from "@/graphql/options/conversations"
 import { graphqlFetch } from "@/lib/graphql-client"
-import {
-    DEFAULT_RITUAL_LABELS,
-    RITUAL_ZH_MAP,
-    isRitualForm,
-    mergeRitualLabel,
-} from "@/lib/ritualLabels"
-import type { RitualTypeId } from "@/lib/ritualLabels"
-import type { ConversationParticipant, RitualLabel } from "@/types/conversations"
 
 import { ChatSettings } from "./ChatSettings"
 import { ContactAvatar } from "./ContactAvatar"

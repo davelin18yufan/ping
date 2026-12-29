@@ -12,12 +12,11 @@
  * - TC-F-08: message:new socket event patches conversation lastMessage in cache
  */
 
+import type { Conversation } from "@shared/chat/types"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, fireEvent } from "@testing-library/react"
 import React from "react"
 import { describe, it, expect, beforeEach, vi } from "vitest"
-
-import type { Conversation } from "@/types/conversations"
 
 // ---------------------------------------------------------------------------
 // Module mocks — must be hoisted before any component imports

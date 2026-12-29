@@ -1,26 +1,26 @@
 /**
  * ritualLabels.ts — DB-override resolver for per-conversation ritual labels.
  *
- * The canonical ritual data lives in @/lib/rituals. This module handles the
+ * The canonical ritual data lives in ./rituals. This module handles the
  * merge layer: DB-persisted overrides (ConversationRitualLabel rows) on top
  * of the defaults derived from the central registry.
  */
 
-import { RITUAL_DEFINITIONS } from "./rituals"
+import { RITUAL_TEXTS } from "./rituals"
 
 // Re-export shared identifiers so existing callers don't need to update imports
-export type { RitualTypeId } from "./rituals"
+export type { RitualTypeId } from "./types"
 export { RITUAL_ZH_MAP, isRitualForm } from "./rituals"
 
 // ─── Derived defaults ─────────────────────────────────────────────────────────
 // Built from the central registry — no need to keep them in sync manually.
 
 export const DEFAULT_RITUAL_LABELS = Object.fromEntries(
-    RITUAL_DEFINITIONS.map((r) => [r.id, { labelOwn: r.labelOwn, labelOther: r.labelOther }])
+    RITUAL_TEXTS.map((r) => [r.id, { labelOwn: r.labelOwn, labelOther: r.labelOther }])
 )
 
 export const DEFAULT_GROUP_RITUAL_LABELS = Object.fromEntries(
-    RITUAL_DEFINITIONS.filter((r) => r.groupLabelOwn != null).map((r) => [
+    RITUAL_TEXTS.filter((r) => r.groupLabelOwn != null).map((r) => [
         r.id,
         {
             labelOwn: r.groupLabelOwn!,

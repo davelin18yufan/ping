@@ -70,7 +70,9 @@ function ChatsLayout() {
     const navigate = useNavigate()
 
     // Initialize real-time socket event handlers (idempotent singleton)
-    useSocket()
+    const { session } = Route.useRouteContext()
+    const currentUserId = session?.user?.id ?? ""
+    useSocket(currentUserId)
 
     const [showNewConversation, setShowNewConversation] = useState(false)
     const [showGroupCreate, setShowGroupCreate] = useState(false)
@@ -92,9 +94,6 @@ function ChatsLayout() {
     // Reading a single boolean avoids re-rendering ChatsLayout on every
     // conversation switch — only re-renders when going null ↔ non-null.
     const hasActiveConversation = useStore(uiStore, (s) => s.activeConversationId !== null)
-
-    const { session } = Route.useRouteContext()
-    const currentUserId = session?.user?.id ?? ""
 
     const handleConversationSelect = useCallback(
         (conversationId: string) => {

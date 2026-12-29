@@ -1074,10 +1074,11 @@ E2E Tests: 目標涵蓋主要流程
 **維護者**: All Agents
 **最後更新**: 2026-12-29
 **最新變更**:
-  - 🟡 **Feature 1.3.1 Mobile 登入待 review（2026-12-29）**
-    - Branch: `feature/1.3.1-chat-mobile`，規格 TC-M-L-01 ~ 09
+  - 🟡 **Feature 1.3.1 Mobile 登入與聊天待 review（2026-12-29）**
+    - Branch: `feature/1.3.1-chat-mobile`，規格 TC-M-L-01 ~ 09、TC-M-C-01 ~ 18
     - Google / GitHub 登入、登入守衛、登出、淺色與深色模式；Apollo 改為 TanStack Query
-    - 尚未在實機驗證；對話列表與聊天室（TC-M-C-01 ~ 18）待開始
+    - 對話列表、聊天室、即時訊息、已讀、輸入中、草稿、傳送失敗重試
+    - 尚未在實機驗證
   - ✅ **Feature 1.4.2 貼圖與主題 Backend + Web 完成（2026-12-28）— PR #51**
     - Branch: `feature/1.4.2-sticker-packs-theme-engine`
     - **貼圖**：`stickerPacks`、`sendSticker`、Web 選單與顯示、「Banter」貼圖包 8 張（`bun run db:seed:stickers`）

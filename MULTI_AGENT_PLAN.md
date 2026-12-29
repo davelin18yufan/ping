@@ -71,7 +71,7 @@ removeFriend(friendshipId: ID!): Boolean!    # new — soft removal, no blacklis
 
 | 欄位 | 內容 |
 |------|------|
-| **狀態** | ⏳ Backend ✅、Web ✅；Mobile 登入 🟡 待 review、對話列表與聊天室 🔲 待開始 |
+| **狀態** | ⏳ Backend ✅、Web ✅；Mobile 登入與聊天 🟡 待 review、待實機驗證 |
 | **優先級** | P0 |
 | **負責** | Backend ✅ / Frontend Web ✅ |
 | **依賴** | Feature 1.2.1（好友系統，已合併 PR #32）|

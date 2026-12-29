@@ -20,13 +20,17 @@ mobile/
 ├── app/                  # Expo Router 路由
 │   ├── _layout.tsx       # Providers、登入守衛、啟動畫面、Socket 連線
 │   ├── (tabs)/           # Chats、Profile（需登入）
+│   ├── chats/[id].tsx    # 聊天室（需登入）
 │   └── auth/             # login、callback
-├── components/           # ui/ 共用元件、auth/ 登入圖示
+├── components/           # ui/ 共用元件、auth/ 登入圖示、chat/ 列表與聊天室
+├── hooks/                # useRealtime、useMarkAsRead、useTyping
 ├── graphql/              # TanStack Query 的 query options
 ├── lib/
 │   ├── auth.ts           # Better Auth client，唯一保存登入資料的地方
 │   ├── config.ts         # 伺服器網址
 │   ├── graphqlClient.ts  # 帶 Cookie 的 graphqlFetch
+│   ├── messages.ts       # 送出訊息，以及將新訊息放進快取
+│   ├── realtime.ts       # Socket 事件處理
 │   ├── session.ts        # queryClient、登出與清除使用者資料
 │   ├── socket.ts         # Socket.io 連線
 │   └── theme.ts          # 導覽列顏色
@@ -56,14 +60,17 @@ shared/
 ## 五、Socket.io Client 配置
 
 - 登入後連線，以 `extraHeaders` 送出同一個 `Cookie`；沒有 session 就不連線
-- App 背景/前景切換：背景時斷線，前景時自動重連（待實作）
-- 網路切換時由 Socket.io 自動重連
+- 事件在 socket 建立時註冊一次（`lib/realtime.ts`），不在畫面中註冊
+- 前景每 30 秒送 `heartbeat`；進入背景送 `user:away`；回到前景時恢復連線並重新載入資料
+- 網路切換時由 Socket.io 自動重連；伺服器主動斷線時 5 秒後重試
+- 收到 `sync:required` 時重新載入對話與訊息
+- 未送達的訊息放在 `chatStore.outgoing`，不放進 query 快取，重新載入時才不會遺失
 
 ## 六、導航結構（Expo Router）
 
 - Root Stack
   - 未登入：`auth/login`
-  - 已登入：底部分頁 Chats、Profile（登出在 Profile）
+  - 已登入：底部分頁 Chats、Profile（登出在 Profile）；`chats/[id]` 疊在分頁上方
 
 ### 樣式
 

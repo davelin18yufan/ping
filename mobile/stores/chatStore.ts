@@ -25,3 +25,8 @@ const initialState: ChatState = {
  * Compatible with Web frontend implementation
  */
 export const chatStore = new Store<ChatState>(initialState)
+
+/** Forget everything, for example when the user signs out */
+export function resetChatStore(): void {
+    chatStore.setState(() => initialState)
+}

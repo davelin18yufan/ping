@@ -25,4 +25,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     )
 }
 
-module.exports = withNativeWind(config, { input: "./app/global.css" })
+module.exports = withNativeWind(config, {
+    input: "./app/global.css",
+    // The default is 14, which makes every size smaller than on the web
+    inlineRem: 16,
+})

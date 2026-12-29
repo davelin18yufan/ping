@@ -20,6 +20,7 @@ import {
     sent,
     server,
     setAppState,
+    fakeClock,
 } from "../helpers/app"
 import {
     at,
@@ -38,7 +39,6 @@ beforeEach(() => {
     serveConversations(makeConversation())
     serveMessages()
 })
-afterEach(() => jest.useRealTimers())
 
 const alice = chatUser("alice")
 const input = () => screen.getByLabelText("Message")
@@ -352,7 +352,7 @@ describe("typing (TC-M-C-12)", () => {
 
     it("reports typing without an event per letter", async () => {
         await openRoom()
-        jest.useFakeTimers()
+        fakeClock()
         type("h")
         type("he")
         type("hey")
@@ -367,7 +367,7 @@ describe("typing (TC-M-C-12)", () => {
 
     it("repeats itself, because the server forgets after 8 seconds", async () => {
         await openRoom()
-        jest.useFakeTimers()
+        fakeClock()
         for (let second = 0; second < 8; second++) {
             type("x".repeat(second + 1))
             await wait(1000)
@@ -392,7 +392,7 @@ describe("typing (TC-M-C-12)", () => {
 
     it("shows who is typing, for at most 8 seconds", async () => {
         await openRoom()
-        jest.useFakeTimers()
+        fakeClock()
         const typing = (isTyping: boolean) =>
             receive("typing:update", {
                 conversationId: "c1",

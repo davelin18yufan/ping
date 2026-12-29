@@ -27,7 +27,7 @@ jest.mock("nativewind", () => ({
 }))
 
 // Setup global test timeout
-jest.setTimeout(20000)
+jest.setTimeout(60_000)
 
 // The edges of the app
 jest.mock(

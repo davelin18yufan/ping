@@ -20,8 +20,8 @@ import { clearSession, queryClient } from "@/lib/session"
 
 import { sockets, storage } from "./edges"
 
-// The first screen of a file loads the whole app, which is slow on a busy machine
-configure({ asyncUtilTimeout: 8000 })
+// The first test of a file also compiles the app, which is slow without a cache
+configure({ asyncUtilTimeout: 30_000 })
 
 export const SESSION_COOKIE = "better-auth.session_token"
 export const NOT_SIGNED_IN = "Sign in to start chatting"
@@ -167,7 +167,31 @@ beforeEach(async () => {
     server.requests = []
 })
 
-afterEach(() => {
+let isClockFake = false
+
+/**
+ * Control timers for the rest of the test. React keeps its own clock, because
+ * it does not expect time to go back afterwards.
+ */
+export function fakeClock() {
+    jest.useFakeTimers({
+        doNotFake: [
+            "nextTick",
+            "performance",
+            "queueMicrotask",
+            "setImmediate",
+        ],
+    })
+    isClockFake = true
+}
+
+afterEach(async () => {
+    if (isClockFake) {
+        // Work that is still waiting would otherwise be lost, and block the next test
+        await act(async () => jest.runOnlyPendingTimers())
+        jest.useRealTimers()
+        isClockFake = false
+    }
     cleanup()
     // Its cleanup timers would keep Jest running
     queryClient.clear()

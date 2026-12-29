@@ -1,186 +1,108 @@
-/**
- * Login Screen
- * OAuth authentication with Google, GitHub, and Magic Link fallback
- */
+import { useLocalSearchParams } from "expo-router"
+import { useRef, useState } from "react"
+import { ActivityIndicator, Pressable, Text, View } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 
-import { useState } from "react"
-import {
-    View,
-    Text,
-    TouchableOpacity,
-    TextInput,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-} from "react-native"
-import { useRouter } from "expo-router"
-import { useSignIn, useAuth } from "@/hooks/useAuth"
+import { GithubIcon, GoogleIcon } from "@/components/auth/providerIcons"
+import { authClient } from "@/lib/auth"
+
+const PROVIDERS = [
+    { id: "google", name: "Google", Icon: GoogleIcon },
+    { id: "github", name: "GitHub", Icon: GithubIcon },
+] as const
+
+type Provider = (typeof PROVIDERS)[number]
+
+const NETWORK_ERROR = "Can't reach Ping. Check your connection and try again."
+const UNFINISHED_ERROR = "Sign-in didn't finish. Please try again."
+
+/** Returns the message to show, or null. Closing the browser is not an error. */
+async function signIn(provider: Provider): Promise<string | null> {
+    try {
+        const { error } = await authClient.signIn.social({
+            provider: provider.id,
+            callbackURL: "/auth/callback",
+        })
+        if (!error) return null
+        return error.status
+            ? `Couldn't sign in with ${provider.name}. Please try again.`
+            : NETWORK_ERROR
+    } catch {
+        return NETWORK_ERROR
+    }
+}
 
 export default function LoginScreen() {
-    const router = useRouter()
-    const { isAuthenticated } = useAuth()
-    const { signInWithOAuth, signInWithMagicLink, isPending, error } =
-        useSignIn()
-    const [email, setEmail] = useState("")
-    const [showMagicLink, setShowMagicLink] = useState(false)
+    const { failed } = useLocalSearchParams<{ failed?: string }>()
+    const [error, setError] = useState(failed ? UNFINISHED_ERROR : null)
+    const [pendingId, setPendingId] = useState<Provider["id"] | null>(null)
+    // Two taps can arrive before the disabled state is on screen
+    const isBusyRef = useRef(false)
 
-    // Redirect to home if already authenticated
-    if (isAuthenticated) {
-        router.replace("/(tabs)")
-        return null
-    }
-
-    const handleGoogleLogin = async () => {
-        try {
-            await signInWithOAuth("google")
-            // Navigation will be handled by callback screen
-        } catch (err) {
-            Alert.alert(
-                "Sign In Failed",
-                err instanceof Error
-                    ? err.message
-                    : "Failed to sign in with Google"
-            )
-        }
-    }
-
-    const handleGitHubLogin = async () => {
-        try {
-            await signInWithOAuth("github")
-            // Navigation will be handled by callback screen
-        } catch (err) {
-            Alert.alert(
-                "Sign In Failed",
-                err instanceof Error
-                    ? err.message
-                    : "Failed to sign in with GitHub"
-            )
-        }
-    }
-
-    const handleMagicLinkLogin = async () => {
-        if (!email || !email.includes("@")) {
-            Alert.alert("Invalid Email", "Please enter a valid email address")
-            return
-        }
-
-        try {
-            await signInWithMagicLink(email)
-            Alert.alert(
-                "Email Sent",
-                `Check your email (${email}) for a magic link to sign in.`
-            )
-        } catch (err) {
-            Alert.alert(
-                "Sign In Failed",
-                err instanceof Error ? err.message : "Failed to send magic link"
-            )
-        }
+    const handlePress = async (provider: Provider) => {
+        if (isBusyRef.current) return
+        isBusyRef.current = true
+        setPendingId(provider.id)
+        setError(null)
+        setError(await signIn(provider))
+        setPendingId(null)
+        isBusyRef.current = false
     }
 
     return (
-        <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            className="flex-1"
-        >
-            <ScrollView
-                contentContainerClassName="flex-1 items-center justify-center bg-gray-50 p-6"
-                keyboardShouldPersistTaps="handled"
-            >
-                <View className="w-full max-w-md">
-                    <Text className="mb-12 text-center text-4xl font-bold text-gray-900">
+        <SafeAreaView className="flex-1 bg-background">
+            <View className="w-full max-w-md flex-1 justify-center gap-10 self-center p-6">
+                <View className="gap-2">
+                    <Text
+                        accessibilityRole="header"
+                        className="text-center text-5xl font-bold text-foreground"
+                    >
                         Ping
                     </Text>
-                    <Text className="mb-8 text-center text-lg text-gray-600">
+                    <Text className="text-center text-lg text-foreground">
                         Sign in to start chatting
                     </Text>
-
-                    {error && (
-                        <View className="mb-4 rounded-lg bg-red-100 p-4">
-                            <Text className="text-center text-red-700">
-                                {typeof error === "string"
-                                    ? error
-                                    : "Authentication error"}
-                            </Text>
-                        </View>
-                    )}
-
-                    {/* OAuth Buttons */}
-                    <View className="mb-6 w-full space-y-3">
-                        <TouchableOpacity
-                            onPress={handleGoogleLogin}
-                            disabled={isPending}
-                            className={`w-full flex-row items-center justify-center rounded-lg border border-gray-300 bg-white py-4 ${isPending ? "opacity-50" : ""}`}
-                            testID="google-login-button"
-                        >
-                            <Text className="text-base font-medium text-gray-700">
-                                {isPending
-                                    ? "Signing in..."
-                                    : "Sign in with Google"}
-                            </Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            onPress={handleGitHubLogin}
-                            disabled={isPending}
-                            className={`w-full flex-row items-center justify-center rounded-lg border border-gray-300 bg-gray-800 py-4 ${isPending ? "opacity-50" : ""}`}
-                            testID="github-login-button"
-                        >
-                            <Text className="text-base font-medium text-white">
-                                {isPending
-                                    ? "Signing in..."
-                                    : "Sign in with GitHub"}
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-
-                    {/* Magic Link Fallback */}
-                    {showMagicLink ? (
-                        <View className="w-full">
-                            <TextInput
-                                placeholder="Enter your email"
-                                value={email}
-                                onChangeText={setEmail}
-                                keyboardType="email-address"
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                                className="mb-3 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-base"
-                                testID="email-input"
-                            />
-                            <TouchableOpacity
-                                onPress={handleMagicLinkLogin}
-                                disabled={isPending || !email}
-                                className={`w-full rounded-lg bg-blue-500 py-4 ${isPending || !email ? "opacity-50" : ""}`}
-                                testID="magic-link-button"
-                            >
-                                <Text className="text-center text-base font-medium text-white">
-                                    {isPending
-                                        ? "Sending..."
-                                        : "Send Magic Link"}
-                                </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                onPress={() => setShowMagicLink(false)}
-                                className="mt-3"
-                            >
-                                <Text className="text-center text-sm text-gray-500">
-                                    Back to OAuth
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-                    ) : (
-                        <TouchableOpacity
-                            onPress={() => setShowMagicLink(true)}
-                            className="mt-4"
-                        >
-                            <Text className="text-center text-sm text-gray-500">
-                                Or sign in with email
-                            </Text>
-                        </TouchableOpacity>
-                    )}
                 </View>
-            </ScrollView>
-        </KeyboardAvoidingView>
+
+                <View className="gap-3">
+                    {error ? (
+                        <Text
+                            accessibilityRole="alert"
+                            accessibilityLiveRegion="polite"
+                            className="rounded-xl border border-destructive bg-card p-4 text-center text-base text-foreground"
+                        >
+                            {error}
+                        </Text>
+                    ) : null}
+                    {PROVIDERS.map((provider) => {
+                        const isPending = pendingId === provider.id
+                        const isDisabled = pendingId !== null
+                        return (
+                            <Pressable
+                                key={provider.id}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Continue with ${provider.name}`}
+                                accessibilityState={{
+                                    disabled: isDisabled,
+                                    busy: isPending,
+                                }}
+                                disabled={isDisabled}
+                                onPress={() => void handlePress(provider)}
+                                className={`min-h-14 flex-row items-center justify-center gap-3 rounded-2xl border border-border bg-card px-5 active:opacity-80 ${isDisabled && !isPending ? "opacity-50" : ""}`}
+                            >
+                                {isPending ? (
+                                    <ActivityIndicator />
+                                ) : (
+                                    <provider.Icon />
+                                )}
+                                <Text className="text-base font-semibold text-foreground">
+                                    Continue with {provider.name}
+                                </Text>
+                            </Pressable>
+                        )
+                    })}
+                </View>
+            </View>
+        </SafeAreaView>
     )
 }

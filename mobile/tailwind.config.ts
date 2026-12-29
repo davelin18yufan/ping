@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss"
+import plugin from "tailwindcss/plugin"
 import {
     colors,
     spacing,
@@ -10,25 +11,22 @@ import {
 import { oklchToRgb } from "../shared/design-tokens/utils/oklch-to-rgb"
 import type { ColorTokens } from "../shared/design-tokens/types"
 
-/**
- * Convert OKLCH colors to RGB format for React Native compatibility
- * @param colors - ColorTokens object
- * @param mode - 'light' or 'dark' mode
- * @returns Object with kebab-case keys and RGB values
- */
-function convertColorsForNative(colors: ColorTokens, mode: "light" | "dark") {
-    const result: Record<string, string> = {}
+const colorNames = (Object.keys(colors) as (keyof ColorTokens)[])
+    // glassBlur is a length, not a color
+    .filter((name) => name !== "glassBlur")
+    .map((name) => ({
+        name,
+        kebabName: name.replace(/([A-Z])/g, "-$1").toLowerCase(),
+    }))
 
-    Object.entries(colors).forEach(([key, value]) => {
-        // glassBlur is a length, not a color
-        if (key === "glassBlur") return
-
-        // Convert camelCase to kebab-case
-        const kebabKey = key.replace(/([A-Z])/g, "-$1").toLowerCase()
-        result[kebabKey] = oklchToRgb(value[mode])
-    })
-
-    return result
+/** CSS variables for one mode. React Native cannot read OKLCH, so use RGB. */
+function createColorVariables(mode: "light" | "dark") {
+    return Object.fromEntries(
+        colorNames.map(({ name, kebabName }) => [
+            `--color-${kebabName}`,
+            oklchToRgb(colors[name][mode]),
+        ])
+    )
 }
 
 /**
@@ -70,11 +68,16 @@ const config: Config = {
         "./src/**/*.{js,jsx,ts,tsx}",
     ],
     presets: [require("nativewind/preset")],
-    darkMode: "class",
+    darkMode: "media",
     theme: {
         extend: {
-            // Colors: OKLCH converted to RGB for React Native
-            colors: convertColorsForNative(colors, "light"),
+            // Colors: variables that follow the light or dark mode of the device
+            colors: Object.fromEntries(
+                colorNames.map(({ kebabName }) => [
+                    kebabName,
+                    `var(--color-${kebabName})`,
+                ])
+            ),
 
             // Spacing: Same as Web
             spacing,
@@ -96,7 +99,16 @@ const config: Config = {
             boxShadow: shadows,
         },
     },
-    plugins: [],
+    plugins: [
+        plugin(({ addBase }) => {
+            addBase({
+                ":root": createColorVariables("light"),
+                "@media (prefers-color-scheme: dark)": {
+                    ":root": createColorVariables("dark"),
+                },
+            })
+        }),
+    ],
 }
 
 export default config

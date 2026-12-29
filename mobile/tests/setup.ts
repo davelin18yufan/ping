@@ -21,25 +21,6 @@ if (typeof globalThis.structuredClone === "undefined") {
         JSON.parse(JSON.stringify(obj))
 }
 
-// Mock expo modules
-jest.mock("expo-router", () => ({
-    useRouter: jest.fn(),
-    useLocalSearchParams: jest.fn(),
-    Link: "Link",
-}))
-
-jest.mock("expo-linking", () => ({
-    createURL: jest.fn(),
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-}))
-
-jest.mock("expo-secure-store", () => ({
-    getItemAsync: jest.fn(),
-    setItemAsync: jest.fn(),
-    deleteItemAsync: jest.fn(),
-}))
-
 // Mock NativeWind
 jest.mock("nativewind", () => ({
     useColorScheme: jest.fn(() => ({ colorScheme: "light" })),
@@ -47,3 +28,9 @@ jest.mock("nativewind", () => ({
 
 // Setup global test timeout
 jest.setTimeout(10000)
+
+// Better Auth keeps the fetch it finds when its client is created, so the fake
+// must be in place first. It also keeps tests off the network.
+globalThis.fetch = jest.fn(async () => {
+    throw new TypeError("Network request failed")
+})

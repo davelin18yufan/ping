@@ -71,11 +71,13 @@ export function Button({
 
     return (
         <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isDisabled, busy: !!loading }}
             className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${disabledClasses} ${className}`}
             disabled={isDisabled}
             {...handlers}
         >
-            {loading && <ActivityIndicator className="mr-2" />}
+            {loading ? <ActivityIndicator className="mr-2" /> : null}
             <Text
                 className={`font-medium ${textVariantClasses[variant]} ${textSizeClasses[size]}`}
             >

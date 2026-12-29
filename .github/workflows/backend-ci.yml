@@ -7,12 +7,14 @@ on:
       - "feature/**"
     paths:
       - "backend/**"
+      - "shared/**"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     branches:
       - main
     paths:
       - "backend/**"
+      - "shared/**"
       - ".github/workflows/backend-ci.yml"
 
 defaults:

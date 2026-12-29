@@ -7,12 +7,14 @@ on:
       - "feature/**"
     paths:
       - "frontend/**"
+      - "shared/**"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
     branches:
       - main
     paths:
       - "frontend/**"
+      - "shared/**"
       - ".github/workflows/frontend-ci.yml"
 
 defaults:

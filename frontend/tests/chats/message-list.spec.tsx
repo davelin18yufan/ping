@@ -247,6 +247,7 @@ let MessageList: React.ComponentType<{
     conversationId: string
     currentUserId: string
     conversationType: "ONE_TO_ONE" | "GROUP"
+    participants?: { user: { id: string; name: string } }[]
 }>
 
 let MessageBubble: React.ComponentType<{
@@ -468,12 +469,62 @@ describe("TC-F-10: IntersectionObserver at top sentinel triggers fetchNextPage",
 // TC-F-11: typingMap in uiStore shows typing indicator
 // ---------------------------------------------------------------------------
 
+describe("pending messages", () => {
+    async function renderWith(messages: unknown[], pending: unknown[]) {
+        const { useMessages } = await import("@/hooks/useMessages")
+        ;(useMessages as Mock).mockReturnValue({ messages, hasNextPage: false })
+        const { useMutationState } = await import("@tanstack/react-query")
+        ;(useMutationState as Mock).mockReturnValue(pending)
+
+        render(
+            <QueryClientProvider client={createTestQueryClient()}>
+                <MessageList
+                    conversationId="conv-001"
+                    currentUserId="user-alice"
+                    conversationType="ONE_TO_ONE"
+                />
+            </QueryClientProvider>
+        )
+        ;(useMutationState as Mock).mockReturnValue([])
+    }
+    const mine = (id: string) => makeMessage(id, "hi", mockUserAlice)
+
+    it("hides a pending message once the server has broadcast it", async () => {
+        await renderWith([mine("m1")], [{ content: "hi", submittedAt: 1, knownIds: [] }])
+        expect(screen.getAllByText("hi")).toHaveLength(1)
+    })
+
+    it("still shows it when the same text was sent earlier", async () => {
+        await renderWith([mine("m1")], [{ content: "hi", submittedAt: 1, knownIds: ["m1"] }])
+        expect(screen.getAllByText("hi")).toHaveLength(2)
+    })
+
+    it("hides only one pending message per broadcast", async () => {
+        await renderWith(
+            [mine("m1")],
+            [
+                { content: "hi", submittedAt: 1, knownIds: [] },
+                { content: "hi", submittedAt: 2, knownIds: [] },
+            ]
+        )
+        expect(screen.getAllByText("hi")).toHaveLength(2)
+    })
+
+    it("is not hidden by someone else's message", async () => {
+        await renderWith(
+            [makeMessage("m1", "hi")],
+            [{ content: "hi", submittedAt: 1, knownIds: [] }]
+        )
+        expect(screen.getAllByText("hi")).toHaveLength(2)
+    })
+})
+
 describe("TC-F-11: typing indicator shows when typingMap has users", () => {
     it("renders TypingIndicator with the typing user's name", async () => {
         // Set typing state before rendering
         currentUiState = {
             ...currentUiState,
-            typingMap: { "conv-001": ["Bob Wang"] },
+            typingMap: { "conv-001": ["user-bob"] },
         }
 
         const { useMessages } = await import("@/hooks/useMessages")
@@ -491,12 +542,32 @@ describe("TC-F-11: typing indicator shows when typingMap has users", () => {
                     conversationId="conv-001"
                     currentUserId="user-alice"
                     conversationType="ONE_TO_ONE"
+                    participants={[{ user: mockUserBob }]}
                 />
             </QueryClientProvider>
         )
 
         // TypingIndicator should show the label "Bob Wang is typing…"
         expect(screen.getByText(/Bob Wang is typing/)).toBeInTheDocument()
+    })
+
+    it("does not show a blank name for an unknown user", async () => {
+        currentUiState = { ...currentUiState, typingMap: { "conv-001": ["user-gone"] } }
+
+        const { useMessages } = await import("@/hooks/useMessages")
+        ;(useMessages as Mock).mockReturnValue({ messages: [], hasNextPage: false })
+
+        render(
+            <QueryClientProvider client={createTestQueryClient()}>
+                <MessageList
+                    conversationId="conv-001"
+                    currentUserId="user-alice"
+                    conversationType="ONE_TO_ONE"
+                />
+            </QueryClientProvider>
+        )
+
+        expect(screen.getByText(/Someone is typing/)).toBeInTheDocument()
     })
 
     it("does not render TypingIndicator when typingMap is empty for the conversation", async () => {

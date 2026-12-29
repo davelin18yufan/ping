@@ -89,32 +89,28 @@ export function useSocket(currentUserId: string) {
 
         // ------------------------------------------------------------------
         // typing:update
-        // Maintains a list of display names currently typing per conversation.
-        // Adds or removes the username from the typingMap slice for that
-        // conversationId, deduplicating additions.
+        // Keeps the ids of users who are typing in each conversation. Names are
+        // looked up when shown, because the participants may not be loaded yet.
         // ------------------------------------------------------------------
         socket.on(
             "typing:update",
             ({
                 conversationId,
-                username,
+                userId,
                 isTyping,
             }: {
                 conversationId: string
                 userId: string
-                username: string
                 isTyping: boolean
             }) => {
                 uiStore.setState((s) => {
-                    const current = s.typingMap[conversationId] ?? []
-                    const next = isTyping
-                        ? current.includes(username)
-                            ? current
-                            : [...current, username]
-                        : current.filter((name) => name !== username)
+                    const others = (s.typingMap[conversationId] ?? []).filter((id) => id !== userId)
                     return {
                         ...s,
-                        typingMap: { ...s.typingMap, [conversationId]: next },
+                        typingMap: {
+                            ...s.typingMap,
+                            [conversationId]: isTyping ? [...others, userId] : others,
+                        },
                     }
                 })
             }

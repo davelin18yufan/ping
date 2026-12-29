@@ -2,7 +2,7 @@
  * Chat preview and time formatting (TC-S-M-04, TC-S-M-05)
  */
 
-import { formatConversationTime, getMessagePreview } from "@shared/chat/format"
+import { formatConversationTime, formatMessageDate, getMessagePreview } from "@shared/chat/format"
 import type { MessageType } from "@shared/chat/types"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -58,5 +58,17 @@ describe("formatConversationTime (TC-S-M-05)", () => {
         expect(format(local(2026, 0, 1, 0, 5))).toBe("00:05")
         expect(format(local(2025, 11, 31, 23, 59))).toBe("Yesterday")
         expect(format(local(2025, 11, 30, 23, 59))).toBe("12/30")
+    })
+})
+
+describe("formatMessageDate (TC-M-C-05)", () => {
+    it.each([
+        ["Today", [2026, 0, 2, 0, 0]],
+        ["Yesterday", [2026, 0, 1, 23, 59]],
+        ["2025/12/30", [2025, 11, 30, 0, 0]],
+        ["1/3", [2026, 0, 3, 0, 0]],
+    ] as const)("shows %s", (expected, [year, month, day, hour, minute]) => {
+        const date = new Date(year, month, day, hour, minute)
+        expect(formatMessageDate(date.toISOString(), new Date(2026, 0, 2, 9))).toBe(expected)
     })
 })

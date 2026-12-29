@@ -61,12 +61,6 @@ export function toMessage(
 
 // ─── Pending messages ─────────────────────────────────────────────────────────
 
-const PENDING_PREFIX = "pending:"
-
-export function isPendingMessage(message: Message): boolean {
-    return message.id.startsWith(PENDING_PREFIX)
-}
-
 /** Message shown while it is being sent */
 export function createPendingMessage(options: {
     key: string
@@ -78,15 +72,21 @@ export function createPendingMessage(options: {
     const { key, ...message } = options
     return {
         ...message,
-        id: `${PENDING_PREFIX}${key}`,
+        id: `pending:${key}`,
         messageType: "TEXT",
         imageUrl: null,
         status: "SENT",
     }
 }
 
-function isSameContent(pending: Message, message: Message): boolean {
+/**
+ * Whether a message from the server is the given pending one. The server
+ * broadcasts a message before it answers the sender, so content is all there is
+ * to go by.
+ */
+export function isDeliveryOf(pending: Message, message: Message): boolean {
     return (
+        pending.conversationId === message.conversationId &&
         pending.sender.id === message.sender.id &&
         pending.messageType === message.messageType &&
         pending.content === message.content
@@ -95,30 +95,7 @@ function isSameContent(pending: Message, message: Message): boolean {
 
 // ─── Message pages ────────────────────────────────────────────────────────────
 
-function removeMessage(data: MessagePages, id: string): MessagePages {
-    return {
-        ...data,
-        pages: data.pages.map((page) =>
-            page.messages.some((message) => message.id === id)
-                ? { ...page, messages: page.messages.filter((message) => message.id !== id) }
-                : page
-        ),
-    }
-}
-
-/** Insert into the first page, which holds the newest messages */
-function insertMessage(data: MessagePages, message: Message): MessagePages {
-    const [newest, ...older] = data.pages
-    if (!newest || flattenMessages(data).some(({ id }) => id === message.id)) return data
-    return { ...data, pages: [{ ...newest, messages: [message, ...newest.messages] }, ...older] }
-}
-
-/**
- * Add a new message. Repeated messages are ignored.
- *
- * The server broadcasts a message before it answers the sender, so a broadcast
- * takes the place of the matching pending message instead of showing it twice.
- */
+/** Add a new message to the first page, which holds the newest. Repeats are ignored. */
 export function addMessage<T extends MessagePages>(data: T, message: Message): T
 export function addMessage<T extends MessagePages>(
     data: T | undefined,
@@ -129,23 +106,9 @@ export function addMessage(
     message: Message
 ): MessagePages | undefined {
     if (!data) return data
-
-    const next = insertMessage(data, message)
-    if (next === data || isPendingMessage(message)) return next
-
-    const pending = flattenMessages(data).find(
-        (existing) => isPendingMessage(existing) && isSameContent(existing, message)
-    )
-    return pending ? removeMessage(next, pending.id) : next
-}
-
-/** Swap a pending message for the one the server returned */
-export function replacePendingMessage<T extends MessagePages>(
-    data: T,
-    pendingId: string,
-    message: Message
-): T {
-    return insertMessage(removeMessage(data, pendingId), message) as T
+    const [newest, ...older] = data.pages
+    if (!newest || flattenMessages(data).some(({ id }) => id === message.id)) return data
+    return { ...data, pages: [{ ...newest, messages: [message, ...newest.messages] }, ...older] }
 }
 
 // ─── Conversation list ────────────────────────────────────────────────────────
@@ -187,4 +150,26 @@ export function sortConversations(conversations: Conversation[]): Conversation[]
             time(a.lastMessage?.createdAt ?? a.createdAt)
         )
     })
+}
+
+/** Update whether a user is online everywhere they appear in the list */
+export function updatePresence(
+    conversations: Conversation[],
+    userId: string,
+    isOnline: boolean
+): Conversation[] {
+    return conversations.map((conversation) =>
+        conversation.participants.some(
+            ({ user }) => user.id === userId && user.isOnline !== isOnline
+        )
+            ? {
+                  ...conversation,
+                  participants: conversation.participants.map((participant) =>
+                      participant.user.id === userId
+                          ? { ...participant, user: { ...participant.user, isOnline } }
+                          : participant
+                  ),
+              }
+            : conversation
+    )
 }

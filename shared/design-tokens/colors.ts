@@ -94,6 +94,12 @@ export const colors: ColorTokens = {
         dark: "oklch(0.637 0.237 25.331)",
     },
 
+    // Presence dot, same as --status-online in css/colors.css
+    statusOnline: {
+        light: "oklch(0.68 0.18 145)",
+        dark: "oklch(0.72 0.18 145)",
+    },
+
     // Borders and inputs
     border: {
         light: "oklch(0.92 0.010 70)",

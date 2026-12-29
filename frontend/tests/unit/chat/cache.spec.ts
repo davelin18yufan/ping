@@ -6,11 +6,11 @@ import {
     addMessage,
     createPendingMessage,
     flattenMessages,
-    isPendingMessage,
-    replacePendingMessage,
+    isDeliveryOf,
     sortConversations,
     toMessage,
     updateConversationsWithMessage,
+    updatePresence,
 } from "@shared/chat/cache"
 import type { MessagePages } from "@shared/chat/cache"
 import { describe, expect, it } from "vitest"
@@ -119,48 +119,35 @@ describe("updateConversationsWithMessage (TC-S-M-02)", () => {
 })
 
 describe("pending messages (TC-S-M-03)", () => {
-    const pending = (key: string, content = "hi") =>
-        createPendingMessage({
-            key,
-            conversationId: "c1",
-            sender: alice,
-            content,
-            createdAt: at(10),
-        })
-    const sent = (id: string, content = "hi") =>
-        makeMessage({ id, content, sender: alice, createdAt: at(11) })
+    const pending = createPendingMessage({
+        key: "1",
+        conversationId: "c1",
+        sender: alice,
+        content: "hi",
+        createdAt: at(10),
+    })
+    const sent = makeMessage({ id: "s1", content: "hi", sender: alice, createdAt: at(11) })
 
-    it("marks only unsent messages as pending", () => {
-        expect(isPendingMessage(pending("1"))).toBe(true)
-        expect(isPendingMessage(sent("s1"))).toBe(false)
+    it("recognizes the delivered copy of a pending message", () => {
+        expect(isDeliveryOf(pending, sent)).toBe(true)
     })
 
-    it("gives the same result whichever arrives first", () => {
-        const start = addMessage(pages([]), pending("1"))
-        const id = pending("1").id
-
-        const responseFirst = addMessage(replacePendingMessage(start, id, sent("s1")), sent("s1"))
-        const broadcast = addMessage(start, sent("s1"))
-        const broadcastFirst = replacePendingMessage(broadcast, id, sent("s1"))
-
-        // The broadcast alone must not show the message twice
-        expect(ids(broadcast)).toEqual(["s1"])
-        expect(ids(responseFirst)).toEqual(["s1"])
-        expect(broadcastFirst).toEqual(responseFirst)
+    it.each([
+        ["from someone else", { sender: bob }],
+        ["with another text", { content: "hello" }],
+        ["of another type", { messageType: "APOLOGY" as const }],
+        ["in another conversation", { conversationId: "c2" }],
+    ])("does not match a message %s", (_name, overrides) => {
+        expect(isDeliveryOf(pending, { ...sent, ...overrides })).toBe(false)
     })
+})
 
-    it("keeps both messages when the same text is sent twice", () => {
-        let data = addMessage(addMessage(pages([]), pending("1")), pending("2"))
-        data = addMessage(data, sent("s2"))
-        data = replacePendingMessage(data, pending("1").id, sent("s1"))
-        data = replacePendingMessage(data, pending("2").id, sent("s2"))
-        expect(ids(data)).toEqual(["s1", "s2"])
-    })
-
-    it("does not replace a pending message with someone else's", () => {
-        const start = addMessage(pages([]), pending("1"))
-        const next = addMessage(start, { ...sent("s1"), sender: bob })
-        expect(ids(next)).toHaveLength(2)
+describe("updatePresence (TC-M-C-04)", () => {
+    it("updates the user in each conversation and leaves the rest alone", () => {
+        const other = makeConversation({ id: "c2", participants: [] })
+        const next = updatePresence([makeConversation(), other], "bob", false)
+        expect(next[0]?.participants.map(({ user }) => user.isOnline)).toEqual([true, false])
+        expect(next[1]).toBe(other)
     })
 })
 

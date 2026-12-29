@@ -424,7 +424,7 @@
 - [ ] **貼圖系統 (stickers / sendSticker)** — 仿 Yahoo 即時通嗆聲娃娃
   - Agent: Architect → Backend + Frontend + Mobile
   - 任務: `StickerPack`、`Sticker` models（動態 GIF/APNG）、`stickerPacks` query、`sendSticker` mutation（message type = STICKER）、Sticker Picker UI
-  - 狀態: 🟡 Backend + Web 待 review（PR #51）；Mobile 待開始
+  - 狀態: ⏳ Backend + Web 已合併（PR #51）；Mobile 待開始
   - 優先度: P1
   - 未完成: 停用貼圖包（`isActive`，TC-S-03 / TC-S-10）、動態貼圖、引用與釘選列的貼圖顯示、Mobile
   - 測試案例: `docs/Feature-1.4.2-TDD-Tests.md`
@@ -432,7 +432,7 @@
 - [ ] **聊天室主題/背景 (chatTheme)**
   - Agent: Architect → Backend + Frontend + Mobile
   - 任務: per-conversation 或 global 主題偏好（與 aestheticMode 整合）、`updateChatTheme` mutation、主題選擇器 UI（預設主題 + 自訂背景）
-  - 狀態: 🟡 Backend + Web 待 review（PR #51，全域主題 `updateUserTheme`）；Mobile 待開始
+  - 狀態: ⏳ Backend + Web 已合併（PR #51，全域主題 `updateUserTheme`）；Mobile 待開始
   - 優先度: P1
   - 依賴: Feature 1.2.2 updateProfile（aestheticMode 基礎）✅
   - 未完成: 自訂背景、Mobile
@@ -640,7 +640,7 @@
 ```
 總功能數: 53
 已完成: 25 (專案初始化、Web/Mobile 架構、Backend 基礎建設、Better Auth、Prisma Schema、GraphQL Yoga、Socket.io、Redis、Web 前端基礎設施、Mobile 前端基礎設施、Design System、OAuth 登入流程、Session 管理、UI/UX 大改版、好友管理頁面 Frontend Web、好友系統 Backend、對話管理/群組/黑名單 Backend、在線狀態追蹤、在線狀態廣播、查詢用戶資料(me)、更新個人資料(updateProfile)、輸入狀態追蹤、輸入提示廣播、移除好友(removeFriend)、對話列表+聊天室 Frontend Web)
-進行中: 2（貼圖、聊天室主題 — Backend + Web 待 review）
+進行中: 2（貼圖、聊天室主題 — Backend + Web 已合併，Mobile 待開始）
 待開始: 26
 完成率: 47.17%（25/53）
 
@@ -741,7 +741,7 @@ Phase 1.0 成就解鎖 🏆:
   ✅ 好友管理頁面（Web）（Feature 1.2.1 - 2026-02-23 完成）
   ✅ 對話列表頁面（Web）（Feature 1.3.1 Frontend - 2026-03-03 完成）
   ✅ 聊天室頁面（Web）（Feature 1.3.1 Frontend - 2026-03-03 完成）
-  🟡 登入畫面（Mobile）（待 review）
+  🟡 登入、對話列表、聊天室（Mobile）（已合併，待實機驗證）
 ```
 
 ### 當前 Sprint 狀態
@@ -1074,7 +1074,7 @@ E2E Tests: 目標涵蓋主要流程
 **維護者**: All Agents
 **最後更新**: 2026-12-29
 **最新變更**:
-  - 🟡 **Feature 1.3.1 Mobile 登入與聊天待 review（2026-12-29）**
+  - 🟡 **Feature 1.3.1 Mobile 登入與聊天已合併，待實機驗證（2026-12-29）— PR #55**
     - Branch: `feature/1.3.1-chat-mobile`，規格 TC-M-L-01 ~ 09、TC-M-C-01 ~ 18
     - Google / GitHub 登入、登入守衛、登出、淺色與深色模式；Apollo 改為 TanStack Query
     - 對話列表、聊天室、即時訊息、已讀、輸入中、草稿、傳送失敗重試

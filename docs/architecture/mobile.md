@@ -151,3 +151,20 @@ shared/
 - 使用 Expo EAS Build 進行 iOS/Android 建置
 - 開發時 Expo Go 快速預覽
 - 深層連結測試：expo-dev-client 自訂建置
+
+### 實機測試（Expo Go）
+
+手機連不到電腦的 `localhost`，要改用電腦的區網 IP（以下以 `<IP>` 表示）。手機與電腦須在同一個 Wi-Fi。
+
+1. `backend/.env`：`BETTER_AUTH_URL="http://<IP>:3000"`
+2. `mobile/.env`：`EXPO_PUBLIC_API_URL`、`GRAPHQL_URL`、`SOCKET_URL`、`AUTH_URL` 的 `localhost` 改為 `<IP>`
+3. 另建一個測試用的 GitHub OAuth App，callback 為 `http://<IP>:3000/api/auth/callback/github`，並將它的 ID 與 secret 填入 `backend/.env`
+4. 啟動後端：在 `backend/` 執行 `bun run dev`
+5. 啟動 App：在 `mobile/` 執行 `pnpm start --clear`（改過 `.env` 必須清快取），再用 Expo Go 掃描 QR code
+
+**注意**
+- Expo Go 的版本必須支援 SDK 54；Android 可從 `expo.dev/go` 選擇版本
+- Google 登入不接受區網 IP，需要 HTTPS 通道
+- 測試期間，Web 從 `localhost` 登入會失敗，因為登入會回到 `<IP>`；測試帳號可改用 `bun run db:dev-session alice`
+- 開發模式的 `/dev/login/*` 不需密碼，區網內的人都能使用，只在信任的網路測試
+- 測完將兩個 `.env` 改回 `localhost`

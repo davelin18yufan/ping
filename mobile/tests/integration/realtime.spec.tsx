@@ -3,7 +3,14 @@
 import { act, screen, waitFor } from "expo-router/testing-library"
 import { AccessibilityInfo } from "react-native"
 
-import { open, receive, saveSession, sent, setAppState } from "../helpers/app"
+import {
+    fakeClock,
+    open,
+    receive,
+    saveSession,
+    sent,
+    setAppState,
+} from "../helpers/app"
 import {
     broadcast,
     makeConversation,
@@ -18,7 +25,6 @@ beforeEach(() => {
     serveConversations(makeConversation())
     serveMessages(makeMessage())
 })
-afterEach(() => jest.useRealTimers())
 
 const emitted = (event: string) =>
     sockets.at(-1)!.emit.mock.calls.filter(([name]) => name === event)
@@ -33,7 +39,7 @@ it("reports being away and coming back (TC-M-C-15)", async () => {
     await setAppState("background")
     expect(emitted("user:away")).toHaveLength(1)
 
-    jest.useFakeTimers()
+    fakeClock()
     await act(async () => jest.advanceTimersByTime(90_000))
     expect(emitted("heartbeat")).toHaveLength(0)
 
@@ -41,7 +47,6 @@ it("reports being away and coming back (TC-M-C-15)", async () => {
     expect(emitted("heartbeat")).toHaveLength(1)
     await act(async () => jest.advanceTimersByTime(60_000))
     expect(emitted("heartbeat")).toHaveLength(3)
-    jest.useRealTimers()
 
     await waitFor(() => expect(sent("Messages")).toHaveLength(2))
     expect(sent("Conversations")).toHaveLength(2)

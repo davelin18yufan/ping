@@ -67,11 +67,11 @@ removeFriend(friendshipId: ID!): Boolean!    # new — soft removal, no blacklis
 
 ### Phase 1.3：聊天系統
 
-#### ✅ Feature 1.3.1 - 對話管理、群組聊天室、黑名單
+#### ⏳ Feature 1.3.1 - 對話管理、群組聊天室、黑名單
 
 | 欄位 | 內容 |
 |------|------|
-| **狀態** | ✅ Backend ✅ 完成 → Frontend ✅ 完成（Web）|
+| **狀態** | ⏳ Backend ✅、Web ✅；Mobile 登入 🟡 待 review、對話列表與聊天室 🔲 待開始 |
 | **優先級** | P0 |
 | **負責** | Backend ✅ / Frontend Web ✅ |
 | **依賴** | Feature 1.2.1（好友系統，已合併 PR #32）|
@@ -285,7 +285,7 @@ type Mutation {
 
 | 欄位 | 內容 |
 |------|------|
-| **狀態** | ⏳ 進行中：貼圖與主題的 Backend + Web 🟡 待 review（PR #51）；即時反應與 Mobile 🔲 待開始 |
+| **狀態** | ⏳ 進行中：貼圖與主題的 Backend + Web ✅ 完成（PR #51）；即時反應與 Mobile 🔲 待開始 |
 | **優先級** | P1 |
 | **負責** | Backend + Frontend + Mobile |
 | **依賴** | Feature 1.3.1 Frontend ✅ |

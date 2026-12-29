@@ -741,7 +741,7 @@ Phase 1.0 成就解鎖 🏆:
   ✅ 好友管理頁面（Web）（Feature 1.2.1 - 2026-02-23 完成）
   ✅ 對話列表頁面（Web）（Feature 1.3.1 Frontend - 2026-03-03 完成）
   ✅ 聊天室頁面（Web）（Feature 1.3.1 Frontend - 2026-03-03 完成）
-  🔲 登入畫面（Mobile）（後續階段）
+  🟡 登入畫面（Mobile）（待 review）
 ```
 
 ### 當前 Sprint 狀態
@@ -1072,9 +1072,13 @@ E2E Tests: 目標涵蓋主要流程
 
 **更新頻率**: 每日更新
 **維護者**: All Agents
-**最後更新**: 2026-12-28
+**最後更新**: 2026-12-29
 **最新變更**:
-  - 🟡 **Feature 1.4.2 貼圖與主題 Backend + Web 待 review（2026-12-28）— PR #51**
+  - 🟡 **Feature 1.3.1 Mobile 登入待 review（2026-12-29）**
+    - Branch: `feature/1.3.1-chat-mobile`，規格 TC-M-L-01 ~ 09
+    - Google / GitHub 登入、登入守衛、登出、淺色與深色模式；Apollo 改為 TanStack Query
+    - 尚未在實機驗證；對話列表與聊天室（TC-M-C-01 ~ 18）待開始
+  - ✅ **Feature 1.4.2 貼圖與主題 Backend + Web 完成（2026-12-28）— PR #51**
     - Branch: `feature/1.4.2-sticker-packs-theme-engine`
     - **貼圖**：`stickerPacks`、`sendSticker`、Web 選單與顯示、「Banter」貼圖包 8 張（`bun run db:seed:stickers`）
     - **主題**：Frost / Amber / Pine、膠囊列主題選擇、存到帳號（`updateUserTheme`）

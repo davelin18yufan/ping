@@ -4,7 +4,7 @@
 
 - Framework: React Native 0.8+（建議使用 Expo managed workflow，便於快速開發與部署）
 - 狀態管理: TanStack Store（全局狀態，如聊天未讀、輸入狀態）
-- GraphQL 客戶端: Apollo Client
+- GraphQL 客戶端: TanStack Query + `graphqlFetch`
 - WebSocket: Socket.io-client
 - 認證: Better Auth Client（使用 @better-auth/react + @better-auth/expo 插件）
 - 安全儲存: expo-secure-store（儲存 session / token）
@@ -16,76 +16,59 @@
 ## 二、專案結構
 
 ```
-src/
-├── screens/              # 主要畫面
-│   ├── auth/
-│   │   ├── LoginScreen.tsx          # OAuth 登入主畫面
-│   │   └── MagicLinkScreen.tsx      # 可選 Magic Link 備援
-│   ├── chat/
-│   │   ├── ConversationListScreen.tsx
-│   │   └── ChatRoomScreen.tsx
-│   ├── friends/
-│   │   ├── FriendListScreen.tsx
-│   │   ├── FriendRequestScreen.tsx
-│   │   └── UserSearchScreen.tsx
-│   └── profile/
-│       └── ProfileScreen.tsx
-├── components/           # 共用組件
-│   ├── chat/             # MessageItem、TypingIndicator 等
-│   ├── friends/          # FriendItem、RequestItem 等
-│   ├── common/           # LoadingSpinner、Toast、Avatar 等
-│   └── layout/           # Header、BottomTab 等
-├── navigation/           # Expo Router 或 React Navigation 設定
-│   ├── AppNavigator.tsx
-│   ├── AuthNavigator.tsx
-│   └── MainNavigator.tsx
-├── lib/                  # 工具庫
-│   ├── apollo/           # Apollo Client 設定（包含 Better Auth token 自動注入）
-│   ├── socket/           # Socket.io 設定與連線管理
-│   ├── auth/             # Better Auth client 初始化
-│   └── utils/            # 時間格式化、圖片壓縮等
-├── graphql/              # GraphQL queries/mutations/subscriptions（與 Web 共享）
-├── stores/               # TanStack Store stores（auth 可簡化為 Better Auth hooks）
-├── hooks/                # Custom hooks（與 Web 共享，如 useMessages、useFriends）
-└── types/                # TypeScript 類型（與 Web 共享）
+mobile/
+├── app/                  # Expo Router 路由
+│   ├── _layout.tsx       # Providers、登入守衛、啟動畫面、Socket 連線
+│   ├── (tabs)/           # Chats、Profile（需登入）
+│   └── auth/             # login、callback
+├── components/           # ui/ 共用元件、auth/ 登入圖示
+├── graphql/              # TanStack Query 的 query options
+├── lib/
+│   ├── auth.ts           # Better Auth client，唯一保存登入資料的地方
+│   ├── config.ts         # 伺服器網址
+│   ├── graphqlClient.ts  # 帶 Cookie 的 graphqlFetch
+│   ├── session.ts        # queryClient、登出與清除使用者資料
+│   ├── socket.ts         # Socket.io 連線
+│   └── theme.ts          # 導覽列顏色
+└── stores/               # TanStack Store（草稿、連線狀態）
+
+shared/
+├── chat/                 # 型別、GraphQL 操作、快取更新、文字格式
+└── graphql/client.ts     # Web 與 Mobile 共用的 GraphQL client
 ```
 
 ## 三、認證規格（Better Auth + Expo）
 
-- 使用 Better Auth client 搭配 @better-auth/expo 插件
-- 初始化方式：
-  - 使用 expo-secure-store 安全儲存 session / cookie
-  - 配置 deep link scheme（app.json 中定義）
-  - OAuth 流程：點擊按鈕 → 開啟系統瀏覽器 → 完成登入 → deep link 回 App → 自動建立 session
-- 支援 Providers：Google、GitHub、Apple（iOS 必備）、Facebook 等
-- 可選 Magic Link：輸入 email → 發送驗證連結 → 點擊連結回 App 登入
-- Hooks 使用：
-  - useSession / useUser：取得當前用戶與登入狀態
-  - signIn.social({ provider: "google" })：觸發 OAuth
-  - signOut()：登出並清除 session
-- 首次登入自動註冊（OAuth 提供 email / name / avatar）
+- `@better-auth/expo` 將 session 存在 expo-secure-store，App 其他地方不另存 token
+- Providers：Google、GitHub
+- 流程：點擊按鈕 → 開啟系統瀏覽器 → 登入完成 → deep link（`ping://`）回 App → 建立 session
+- 登入守衛：`app/_layout.tsx` 使用 `Stack.Protected`，確認 session 前維持啟動畫面
+- `auth/callback` 只負責導向，不使用也不顯示網址中的 `cookie`、`code` 或錯誤文字
+- 登出：斷開 Socket，並清除 session、query 快取與草稿。離線時仍會清除本機資料
+- GraphQL 回傳 `UNAUTHENTICATED` 或 Socket 回傳 `Unauthorized` 時清除 session。網路錯誤與 5xx 不會登出
 
-## 四、Apollo Client 配置
+## 四、GraphQL（TanStack Query）
 
-- 端點同後端 GraphQL
-- 認證：從 Better Auth session 自動取得 token 注入 Authorization Header
-- 離線支援：啟用 Apollo Cache + 離線佇列
-- 網路狀態偵測：使用 @react-native-community/netinfo
+- 使用 `shared/graphql/client.ts` 的 `createGraphQLFetch`，不使用 Apollo
+- 認證：送出 `authClient.getCookie()` 取得的 `Cookie` header，不使用 `Authorization`
+- 重試：網路與伺服器錯誤最多重試 2 次，GraphQL 錯誤不重試
 
 ## 五、Socket.io Client 配置
 
-- 連線時使用 Better Auth session cookie 自動認證
-- App 背景/前景切換：背景時斷線，前景時自動重連
-- 網路切換時重連機制
+- 登入後連線，以 `extraHeaders` 送出同一個 `Cookie`；沒有 session 就不連線
+- App 背景/前景切換：背景時斷線，前景時自動重連（待實作）
+- 網路切換時由 Socket.io 自動重連
 
-## 六、導航結構（建議使用 Expo Router 或 React Navigation Tab）
+## 六、導航結構（Expo Router）
 
-- Root：Stack Navigator
-  - Auth Stack：LoginScreen（OAuth 按鈕）
-  - Main Tab Navigator：
-    - Conversations Tab（ConversationList → ChatRoom）
-    - Friends Tab（FriendList → FriendRequest / UserSearch）
-    - Profile Tab（ProfileScreen）
+- Root Stack
+  - 未登入：`auth/login`
+  - 已登入：底部分頁 Chats、Profile（登出在 Profile）
+
+### 樣式
+
+- 一律使用 NativeWind class 與共享 token。顏色是 CSS 變數，會跟著系統的淺色／深色模式
+- `metro.config.js` 的 `inlineRem: 16` 讓尺寸與 Web 相同
 
 ## 七、推送通知規格（Expo Notifications + FCM）
 
@@ -146,7 +129,7 @@ src/
 ## 十一、效能與離線支援
 
 - FlatList 優化：getItemLayout、windowSize、keyExtractor
-- 離線快取：最近對話與訊息（Apollo Cache）
+- 離線快取：最近對話與訊息（TanStack Query 快取）
 - 離線時顯示狀態，網路恢復自動同步
 
 ## 十二、非功能性需求

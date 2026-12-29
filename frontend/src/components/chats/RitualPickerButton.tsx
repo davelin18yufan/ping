@@ -17,6 +17,7 @@
  *   - prefers-reduced-motion: animation classes are suppressed via CSS.
  */
 
+import type { Message } from "@shared/chat/types"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Sparkles } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -24,7 +25,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { SEND_RITUAL_MUTATION, conversationsQueryOptions } from "@/graphql/options/conversations"
 import { graphqlFetch } from "@/lib/graphql-client"
 import { RITUAL_MAP, SELECTABLE_RITUALS } from "@/lib/rituals"
-import type { Message } from "@/types/conversations"
 
 interface RitualPickerButtonProps {
     conversationId: string

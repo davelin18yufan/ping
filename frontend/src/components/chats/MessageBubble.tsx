@@ -19,12 +19,13 @@
  *   - currentUserId:  passed to ReplyQuoteBlock for border direction
  */
 
+import { formatMessageTime } from "@shared/chat/format"
+import type { Message, MessageReplyTo, MessageStatusType } from "@shared/chat/types"
 import { Check, CheckCheck } from "lucide-react"
 import { motion } from "motion/react"
 
 import { useAestheticMode } from "@/contexts/aesthetic-mode-context"
-import { cn, formatMessageTime } from "@/lib/utils"
-import type { Message, MessageReplyTo, MessageStatusType } from "@/types/conversations"
+import { cn } from "@/lib/utils"
 
 import { ReplyQuoteBlock } from "./ReplyQuoteBlock"
 

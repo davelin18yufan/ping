@@ -10,12 +10,11 @@
  * - TC-F-A6: ReplyQuoteBlock renders correct border for own vs other-user messages
  */
 
+import type { Message } from "@shared/chat/types"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, fireEvent } from "@testing-library/react"
 import React from "react"
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-
-import type { Message } from "@/types/conversations"
 
 // ---------------------------------------------------------------------------
 // Module mocks

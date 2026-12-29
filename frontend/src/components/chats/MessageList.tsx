@@ -24,6 +24,8 @@
  *   - Avatar images carry alt text and title for screen readers.
  */
 
+import type { ResolvedRitualLabels } from "@shared/chat/ritualLabels"
+import type { ConversationType, Message } from "@shared/chat/types"
 import { useMutationState } from "@tanstack/react-query"
 import { useStore } from "@tanstack/react-store"
 import type { ReactNode } from "react"
@@ -31,11 +33,9 @@ import { useEffect, useMemo, useRef } from "react"
 import { VList, type VListHandle } from "virtua"
 
 import { useMessages } from "@/hooks/useMessages"
-import type { ResolvedRitualLabels } from "@/lib/ritualLabels"
 import { RITUAL_MAP } from "@/lib/rituals"
 import { cn } from "@/lib/utils"
 import { uiStore } from "@/stores/uiStore"
-import type { ConversationType, Message } from "@/types/conversations"
 import type { DateItem, ListItem, MessageItem, PendingItem, TypingItem } from "@/types/messageList"
 
 import { InteractionEvent } from "./InteractionEvent"

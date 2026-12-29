@@ -19,6 +19,14 @@
  *   - Destructive buttons have aria-label.
  */
 
+import {
+    DEFAULT_GROUP_RITUAL_LABELS,
+    RITUAL_ZH_MAP,
+    isRitualForm,
+    mergeRitualLabel,
+} from "@shared/chat/ritualLabels"
+import type { RitualTypeId } from "@shared/chat/ritualLabels"
+import type { Conversation, RitualLabel } from "@shared/chat/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { ChevronLeft, ChevronRight, LogOut, UserMinus, UserPlus, X } from "lucide-react"
@@ -35,14 +43,6 @@ import {
 } from "@/graphql/options/conversations"
 import { friendsListQueryOptions } from "@/graphql/options/friends"
 import { graphqlFetch } from "@/lib/graphql-client"
-import {
-    DEFAULT_GROUP_RITUAL_LABELS,
-    RITUAL_ZH_MAP,
-    isRitualForm,
-    mergeRitualLabel,
-} from "@/lib/ritualLabels"
-import type { RitualTypeId } from "@/lib/ritualLabels"
-import type { Conversation, RitualLabel } from "@/types/conversations"
 
 import { ChatSettings } from "./ChatSettings"
 import { FriendPickerSearch } from "./FriendPickerSearch"

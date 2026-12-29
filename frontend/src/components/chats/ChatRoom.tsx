@@ -16,6 +16,8 @@
  *   SONIC_PING is routed through the same ritual overlay path as all other rituals.
  */
 
+import { resolveRitualLabels } from "@shared/chat/ritualLabels"
+import type { Conversation, Message } from "@shared/chat/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useStore } from "@tanstack/react-store"
@@ -31,11 +33,9 @@ import {
     conversationsQueryOptions,
 } from "@/graphql/options/conversations"
 import { graphqlFetch } from "@/lib/graphql-client"
-import { resolveRitualLabels } from "@/lib/ritualLabels"
 import { cn } from "@/lib/utils"
 import { chatStore, exitMultiSelect, setReplyToMessage } from "@/stores/chatStore"
 import { uiStore } from "@/stores/uiStore"
-import type { Conversation, Message } from "@/types/conversations"
 
 import { ChatRoomOverlays } from "./ChatRoomOverlays"
 import { ContactAvatar } from "./ContactAvatar"

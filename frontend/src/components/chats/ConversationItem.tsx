@@ -14,15 +14,16 @@
  * conversations the group name and a letter-initial avatar are used.
  */
 
+import { formatConversationTime, getMessagePreview } from "@shared/chat/format"
+import type { Conversation } from "@shared/chat/types"
 import { useStore } from "@tanstack/react-store"
 import { Pin } from "lucide-react"
 import { memo, useCallback, useState } from "react"
 
 import { ThemeSlot } from "@/components/theme/ThemeSlot"
 import { RITUAL_MAP } from "@/lib/rituals"
-import { cn, formatConversationDate, formatMessageTime, toLocalDateKey } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { uiStore } from "@/stores/uiStore"
-import type { Conversation } from "@/types/conversations"
 
 import { ContactAvatar } from "./ContactAvatar"
 import { UnreadBadge } from "./UnreadBadge"
@@ -37,30 +38,11 @@ interface ConversationItemProps {
     onDoubleClick?: (id: string) => void
 }
 
-// ─── Timestamp helpers ────────────────────────────────────────────────────────
-function formatConversationTime(isoString: string): string {
-    const date = new Date(isoString)
-    const now = new Date()
-
-    if (toLocalDateKey(date) === toLocalDateKey(now)) {
-        return formatMessageTime(isoString)
-    }
-
-    const yesterday = new Date(now)
-    yesterday.setDate(yesterday.getDate() - 1)
-    if (toLocalDateKey(date) === toLocalDateKey(yesterday)) {
-        return "Yesterday"
-    }
-
-    return formatConversationDate(isoString)
-}
-
 // ─── Preview truncation ───────────────────────────────────────────────────────
 
 const MAX_PREVIEW_LENGTH = 30
 
-function truncatePreview(text: string | null): string {
-    if (!text) return ""
+function truncatePreview(text: string): string {
     if (text.length <= MAX_PREVIEW_LENGTH) return text
     return `${text.slice(0, MAX_PREVIEW_LENGTH)}\u2026`
 }
@@ -121,24 +103,9 @@ function ConversationItemInner({
 
     // Message preview — handle image-only and ritual messages gracefully
     const lastMsg = conversation.lastMessage
-    const isFromCurrentUser = lastMsg?.sender.id === currentUserId
-    const senderPrefix =
-        !isFromCurrentUser && isGroup && lastMsg ? `${lastMsg.sender.name.split(" ")[0]}: ` : ""
-
     const ritualDef = lastMsg ? RITUAL_MAP.get(lastMsg.messageType) : undefined
-    const ritualPreview = ritualDef?.previewLabel
     const ritualColor = ritualDef?.color
-    const rawPreview = !lastMsg
-        ? ""
-        : lastMsg.messageType === "IMAGE"
-          ? `${senderPrefix}[Image]`
-          : lastMsg.messageType === "STICKER"
-            ? `${senderPrefix}[Sticker]`
-            : ritualPreview
-              ? `${senderPrefix}${ritualPreview}`
-              : `${senderPrefix}${lastMsg.content ?? ""}`
-
-    const truncatedPreview = truncatePreview(rawPreview)
+    const truncatedPreview = truncatePreview(getMessagePreview(lastMsg, { currentUserId, isGroup }))
 
     return (
         <button

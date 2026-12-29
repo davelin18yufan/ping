@@ -16,11 +16,11 @@
  * Empty state is rendered when the sorted list has zero entries.
  */
 
+import { sortConversations } from "@shared/chat/cache"
+import type { Conversation } from "@shared/chat/types"
 import { MessageSquare } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { memo, useMemo } from "react"
-
-import type { Conversation } from "@/types/conversations"
 
 import { ConversationItem } from "./ConversationItem"
 
@@ -51,29 +51,6 @@ const itemVariants = {
         scale: 0.97,
         transition: { duration: 0.15 },
     },
-}
-
-// ─── Sorting helper ───────────────────────────────────────────────────────────
-
-function sortConversations(conversations: Conversation[]): Conversation[] {
-    return [...conversations].sort((a, b) => {
-        const aPinned = a.pinnedAt !== null
-        const bPinned = b.pinnedAt !== null
-
-        // Pinned items first
-        if (aPinned && !bPinned) return -1
-        if (!aPinned && bPinned) return 1
-
-        // Both pinned: sort by pinnedAt ASC (older pin → closer to top)
-        if (aPinned && bPinned) {
-            return new Date(a.pinnedAt!).getTime() - new Date(b.pinnedAt!).getTime()
-        }
-
-        // Both unpinned: sort by most recent activity DESC
-        const aTime = new Date(a.lastMessage?.createdAt ?? a.createdAt).getTime()
-        const bTime = new Date(b.lastMessage?.createdAt ?? b.createdAt).getTime()
-        return bTime - aTime
-    })
 }
 
 function ConversationListInner({

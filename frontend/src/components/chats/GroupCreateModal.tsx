@@ -14,6 +14,7 @@
  *   - Celebration particles are aria-hidden
  */
 
+import type { Conversation } from "@shared/chat/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
@@ -21,7 +22,6 @@ import { useAestheticMode } from "@/contexts/aesthetic-mode-context"
 import { CREATE_GROUP_MUTATION } from "@/graphql/options/conversations"
 import { friendsListQueryOptions } from "@/graphql/options/friends"
 import { graphqlFetch } from "@/lib/graphql-client"
-import type { Conversation } from "@/types/conversations"
 import type { User } from "@/types/friends"
 
 import { Input } from "../ui/input"

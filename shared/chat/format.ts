@@ -1,0 +1,47 @@
+/**
+ * Text shown in the conversation list on web and mobile.
+ */
+
+import type { Message } from "./types"
+
+import { RITUAL_TEXTS } from "./rituals"
+
+const PREVIEW_LABELS = new Map<string, string>([
+    ["IMAGE", "[Image]"],
+    ["STICKER", "[Sticker]"],
+    ...RITUAL_TEXTS.map((ritual) => [ritual.id, ritual.previewLabel] as const),
+])
+
+/** One-line preview of a message. Only blank when there is no message. */
+export function getMessagePreview(
+    message: Message | null,
+    options: { currentUserId: string; isGroup: boolean }
+): string {
+    if (!message) return ""
+
+    const showSender = options.isGroup && message.sender.id !== options.currentUserId
+    const prefix = showSender ? `${message.sender.name.split(" ")[0]}: ` : ""
+    const text = message.deletedAt
+        ? "Message deleted"
+        : (PREVIEW_LABELS.get(message.messageType) ?? (message.content || "[Message]"))
+
+    return `${prefix}${text}`
+}
+
+const pad = (value: number) => String(value).padStart(2, "0")
+
+/** "HH:mm" in local time */
+export function formatMessageTime(iso: string): string {
+    const date = new Date(iso)
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+/** "HH:mm" today, "Yesterday", or "M/D", in local time */
+export function formatConversationTime(iso: string, now: Date = new Date()): string {
+    const date = new Date(iso)
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+
+    if (date.toDateString() === now.toDateString()) return formatMessageTime(iso)
+    if (date.toDateString() === yesterday.toDateString()) return "Yesterday"
+    return `${date.getMonth() + 1}/${date.getDate()}`
+}

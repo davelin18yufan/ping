@@ -13,6 +13,7 @@
  *   - Backdrop click closes
  */
 
+import type { Message } from "@shared/chat/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Search, X } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
@@ -23,7 +24,6 @@ import {
     conversationsQueryOptions,
 } from "@/graphql/options/conversations"
 import { graphqlFetch } from "@/lib/graphql-client"
-import type { Message } from "@/types/conversations"
 
 interface ForwardPickerModalProps {
     open: boolean

@@ -8,10 +8,13 @@ import "react-native-reanimated"
 
 import "./global.css"
 
+import { useRealtime } from "@/hooks/useRealtime"
 import { authClient } from "@/lib/auth"
-import { clearSession, queryClient } from "@/lib/session"
-import { connectSocket, disconnectSocket } from "@/lib/socket"
+import { queryClient } from "@/lib/session"
 import { useNavigationTheme } from "@/lib/theme"
+
+// So that a link to a conversation has the list to go back to
+export const unstable_settings = { anchor: "(tabs)" }
 
 void SplashScreen.preventAutoHideAsync()
 
@@ -28,11 +31,7 @@ export default function RootLayout() {
         if (isReady) void SplashScreen.hideAsync()
     }, [isReady])
 
-    useEffect(() => {
-        if (!userId) return
-        void connectSocket(() => void clearSession())
-        return disconnectSocket
-    }, [userId])
+    useRealtime(userId)
 
     if (!isReady) return null
 
@@ -42,6 +41,13 @@ export default function RootLayout() {
                 <Stack screenOptions={{ headerShown: false }}>
                     <Stack.Protected guard={!!userId}>
                         <Stack.Screen name="(tabs)" />
+                        <Stack.Screen
+                            name="chats/[id]"
+                            options={{
+                                headerShown: true,
+                                headerBackButtonDisplayMode: "minimal",
+                            }}
+                        />
                     </Stack.Protected>
                     <Stack.Protected guard={!userId}>
                         <Stack.Screen name="auth/login" />

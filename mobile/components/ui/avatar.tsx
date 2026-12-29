@@ -34,7 +34,7 @@ export function Avatar({
     className = "",
     ...props
 }: AvatarProps) {
-    const { state, handlers, shouldShowImage, shouldShowFallback } = useAvatar({
+    const { state, handlers, shouldShowImage } = useAvatar({
         src,
         alt,
         fallback,
@@ -68,37 +68,25 @@ export function Avatar({
     }
 
     const statusColorClasses = {
-        online: "bg-green-500",
-        offline: "bg-gray-400",
-        away: "bg-yellow-500",
-        busy: "bg-red-500",
+        online: "bg-status-online",
+        offline: "bg-muted-foreground",
+        away: "bg-secondary",
+        busy: "bg-destructive",
     }
 
     return (
         <View
-            className={`relative inline-flex items-center justify-center overflow-hidden rounded-full bg-muted ${sizeClasses[size]} ${className}`}
+            className={`relative inline-flex items-center justify-center rounded-full bg-muted ${sizeClasses[size]} ${className}`}
             {...props}
         >
-            {/* Image */}
-            {src && (
-                <Image
-                    source={{ uri: src }}
-                    alt={alt || "Avatar"}
-                    className={`h-full w-full ${shouldShowImage ? "opacity-100" : "opacity-0"}`}
-                    resizeMode="cover"
-                    onLoad={handlers.onLoad}
-                    onError={handlers.onError}
-                />
-            )}
-
-            {/* Fallback */}
-            {shouldShowFallback && (
-                <View className="flex h-full w-full items-center justify-center bg-muted">
+            {/* Fallback, until the image has loaded */}
+            {shouldShowImage ? null : (
+                <View className="flex h-full w-full items-center justify-center rounded-full bg-muted">
                     {loading ? (
-                        <ActivityIndicator size="small" color="currentColor" />
+                        <ActivityIndicator size="small" />
                     ) : (
                         <Text
-                            className={`font-medium text-muted-foreground ${textSizeClasses[size]}`}
+                            className={`font-medium text-foreground ${textSizeClasses[size]}`}
                         >
                             {state.fallbackText}
                         </Text>
@@ -106,13 +94,25 @@ export function Avatar({
                 </View>
             )}
 
+            {/* Image */}
+            {src && !state.imageError ? (
+                <Image
+                    source={{ uri: src }}
+                    alt={alt || "Avatar"}
+                    className={`absolute h-full w-full rounded-full ${shouldShowImage ? "opacity-100" : "opacity-0"}`}
+                    resizeMode="cover"
+                    onLoad={handlers.onLoad}
+                    onError={handlers.onError}
+                />
+            ) : null}
+
             {/* Online Status Badge */}
-            {showOnlineStatus && onlineStatus && (
+            {showOnlineStatus && onlineStatus ? (
                 <View
                     className={`absolute bottom-0 right-0 rounded-full border-2 border-background ${statusSizeClasses[size]} ${statusColorClasses[onlineStatus]}`}
                     accessibilityLabel={`Status: ${onlineStatus}`}
                 />
-            )}
+            ) : null}
         </View>
     )
 }

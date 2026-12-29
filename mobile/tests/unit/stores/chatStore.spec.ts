@@ -1,13 +1,9 @@
-import { chatStore } from "@/stores/chatStore"
+import { chatStore, resetChatStore, setDraft } from "@/stores/chatStore"
 
 describe("chatStore", () => {
     beforeEach(() => {
         // Reset store to initial state before each test
-        chatStore.setState(() => ({
-            currentConversationId: null,
-            draftMessages: {},
-            isTyping: {},
-        }))
+        resetChatStore()
     })
 
     describe("Initialization", () => {
@@ -16,7 +12,8 @@ describe("chatStore", () => {
 
             expect(state.currentConversationId).toBeNull()
             expect(state.draftMessages).toEqual({})
-            expect(state.isTyping).toEqual({})
+            expect(state.outgoing).toEqual({})
+            expect(state.typingUsers).toEqual({})
         })
     })
 
@@ -111,43 +108,9 @@ describe("chatStore", () => {
         })
     })
 
-    describe("Typing Indicators", () => {
-        it("should set typing indicator for a conversation", () => {
-            const conversationId = "conv-123"
-
-            chatStore.setState((state) => ({
-                ...state,
-                isTyping: {
-                    ...state.isTyping,
-                    [conversationId]: true,
-                },
-            }))
-
-            expect(chatStore.state.isTyping[conversationId]).toBe(true)
-        })
-
-        it("should clear typing indicator", () => {
-            const conversationId = "conv-123"
-
-            // Set typing first
-            chatStore.setState((state) => ({
-                ...state,
-                isTyping: {
-                    ...state.isTyping,
-                    [conversationId]: true,
-                },
-            }))
-
-            // Clear typing
-            chatStore.setState((state) => ({
-                ...state,
-                isTyping: {
-                    ...state.isTyping,
-                    [conversationId]: false,
-                },
-            }))
-
-            expect(chatStore.state.isTyping[conversationId]).toBe(false)
-        })
+    it("forgets everything on reset", () => {
+        setDraft("conv-1", "secret")
+        resetChatStore()
+        expect(chatStore.state.draftMessages).toEqual({})
     })
 })

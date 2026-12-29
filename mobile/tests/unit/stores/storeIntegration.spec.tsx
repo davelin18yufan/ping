@@ -2,17 +2,13 @@ import React from "react"
 import { Text } from "react-native"
 import { render, waitFor } from "@testing-library/react-native"
 import { useStore } from "@tanstack/react-store"
-import { chatStore } from "@/stores/chatStore"
+import { chatStore, resetChatStore } from "@/stores/chatStore"
 import { socketStore } from "@/stores/socketStore"
 
 describe("Store Integration in React Native", () => {
     beforeEach(() => {
         // Reset stores before each test
-        chatStore.setState(() => ({
-            currentConversationId: null,
-            draftMessages: {},
-            isTyping: {},
-        }))
+        resetChatStore()
 
         socketStore.setState(() => ({
             isConnected: false,

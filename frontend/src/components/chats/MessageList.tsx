@@ -25,7 +25,7 @@
  */
 
 import type { ResolvedRitualLabels } from "@shared/chat/ritualLabels"
-import type { ConversationType, Message } from "@shared/chat/types"
+import type { ConversationParticipant, ConversationType, Message } from "@shared/chat/types"
 import { useMutationState } from "@tanstack/react-query"
 import { useStore } from "@tanstack/react-store"
 import type { ReactNode } from "react"
@@ -79,13 +79,44 @@ function formatDateLabel(isoString: string): string {
     })
 }
 
+interface PendingMessage {
+    content: string
+    submittedAt: number
+    /** Messages that were already loaded when this one was sent */
+    knownIds?: string[]
+}
+
+/**
+ * Drop pending messages the server has already broadcast. The broadcast arrives
+ * before the response, so both would be visible for a moment.
+ */
+function withoutDelivered(
+    pending: PendingMessage[],
+    messages: Message[],
+    currentUserId: string
+): PendingMessage[] {
+    const delivered = new Set<string>()
+    return pending.filter(({ content, knownIds }) => {
+        if (!knownIds) return true
+        const match = messages.find(
+            (message) =>
+                message.sender.id === currentUserId &&
+                message.content === content &&
+                !knownIds.includes(message.id) &&
+                !delivered.has(message.id)
+        )
+        if (match) delivered.add(match.id)
+        return !match
+    })
+}
+
 // ─── buildItems — pure function, no React ────────────────────────────────────
 // Converts raw data sources into a flat, sorted ListItem array for VList.
 // Extracting this makes unit testing trivial.
 
 function buildItems(
     messages: Message[],
-    pendingMessages: Array<{ content: string; submittedAt: number }>,
+    pendingMessages: PendingMessage[],
     typingUsers: string[]
 ): ListItem[] {
     const result: ListItem[] = []
@@ -304,6 +335,8 @@ interface MessageListProps {
     conversationType: ConversationType
     /** Resolved ritual label overrides from the conversation. Falls back to hardcoded defaults. */
     ritualLabels?: ResolvedRitualLabels
+    /** Used to show the names of users who are typing */
+    participants?: ConversationParticipant[]
 }
 
 // ─── MessageList ──────────────────────────────────────────────────────────────
@@ -313,9 +346,17 @@ export function MessageList({
     currentUserId,
     conversationType,
     ritualLabels,
+    participants,
 }: MessageListProps) {
     const { messages, fetchNextPage, hasNextPage, isFetchingNextPage } = useMessages(conversationId)
-    const typingUsers = useStore(uiStore, (s) => s.typingMap[conversationId] ?? [])
+    const typingUserIds = useStore(uiStore, (s) => s.typingMap[conversationId])
+    const typingUsers = useMemo(
+        () =>
+            (typingUserIds ?? []).map(
+                (id) => participants?.find((p) => p.user.id === id)?.user.name ?? "Someone"
+            ),
+        [typingUserIds, participants]
+    )
 
     // Optimistic pending messages from useMutationState.
     // submittedAt provides stable keys even when earlier items resolve.
@@ -330,7 +371,12 @@ export function MessageList({
             const vars = mutation.state.variables
             const content =
                 typeof vars === "string" ? vars : ((vars as { content: string }).content ?? "")
-            return { content, submittedAt: mutation.state.submittedAt }
+            const context = mutation.state.context as Pick<PendingMessage, "knownIds"> | undefined
+            return {
+                content,
+                submittedAt: mutation.state.submittedAt,
+                knownIds: context?.knownIds,
+            }
         },
     })
 
@@ -398,8 +444,13 @@ export function MessageList({
     }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
     const items = useMemo(
-        () => buildItems(messages, pendingMessages, typingUsers),
-        [messages, pendingMessages, typingUsers]
+        () =>
+            buildItems(
+                messages,
+                withoutDelivered(pendingMessages, messages, currentUserId),
+                typingUsers
+            ),
+        [messages, pendingMessages, typingUsers, currentUserId]
     )
 
     // Listen for "message:scrollTo" custom events dispatched by:

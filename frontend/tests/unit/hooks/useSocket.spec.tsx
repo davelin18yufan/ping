@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { conversationsQueryOptions, messagesInfiniteOptions } from "@/graphql/options/conversations"
 import { useSocket } from "@/hooks/useSocket"
+import { uiStore } from "@/stores/uiStore"
 
 import { makeConversation, makeMessage } from "../chat/fixtures"
 
@@ -22,7 +23,7 @@ vi.mock("@/lib/socket", () => ({
     getSocketClient: () => connection.current,
 }))
 
-describe("useSocket message:new", () => {
+describe("useSocket", () => {
     let queryClient: QueryClient
     let handlers: Map<string, Handler>
 
@@ -74,5 +75,17 @@ describe("useSocket message:new", () => {
         receive({ conversationId: "c2" })
         const { queryKey } = conversationsQueryOptions
         expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true)
+    })
+
+    it("tracks who is typing by user id, as the server sends it", () => {
+        const typing = (userId: string, isTyping: boolean) => {
+            handlers.get("typing:update")?.({ conversationId: "c1", userId, isTyping })
+            return uiStore.state.typingMap.c1
+        }
+        expect(typing("bob", true)).toEqual(["bob"])
+        expect(typing("bob", true)).toEqual(["bob"])
+        expect(typing("carol", true)).toEqual(["bob", "carol"])
+        expect(typing("bob", false)).toEqual(["carol"])
+        expect(typing("carol", false)).toEqual([])
     })
 })

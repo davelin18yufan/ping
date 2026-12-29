@@ -11,8 +11,8 @@ export interface UIState {
      */
     activeConversationId: string | null
     /**
-     * Map of conversationId → list of display names currently typing.
-     * Updated via Socket.io typing_start / typing_stop events.
+     * Map of conversationId → ids of users currently typing.
+     * Updated via the Socket.io typing:update event.
      */
     typingMap: Record<string, string[]>
     /**

@@ -20,11 +20,11 @@ export const DEFAULT_RITUAL_LABELS = Object.fromEntries(
 )
 
 export const DEFAULT_GROUP_RITUAL_LABELS = Object.fromEntries(
-    RITUAL_TEXTS.filter((r) => r.groupLabelOwn != null).map((r) => [
+    RITUAL_TEXTS.map((r) => [
         r.id,
         {
-            labelOwn: r.groupLabelOwn!,
-            labelOther: r.groupLabelOther!,
+            labelOwn: r.groupLabelOwn ?? r.labelOwn,
+            labelOther: r.groupLabelOther ?? r.labelOther,
         },
     ])
 )
@@ -65,9 +65,7 @@ export function resolveRitualLabels(
     dbLabels: Array<{ ritualType: string; labelOwn: string; labelOther: string }>,
     isGroup: boolean
 ): ResolvedRitualLabels {
-    const base = isGroup
-        ? { ...DEFAULT_RITUAL_LABELS, ...DEFAULT_GROUP_RITUAL_LABELS }
-        : { ...DEFAULT_RITUAL_LABELS }
+    const base = isGroup ? DEFAULT_GROUP_RITUAL_LABELS : DEFAULT_RITUAL_LABELS
     const overrides: ResolvedRitualLabels = {}
     for (const { ritualType, labelOwn, labelOther } of dbLabels) {
         overrides[ritualType] = {

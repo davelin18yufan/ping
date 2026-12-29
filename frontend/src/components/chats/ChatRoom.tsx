@@ -16,6 +16,7 @@
  *   SONIC_PING is routed through the same ritual overlay path as all other rituals.
  */
 
+import { flattenMessages } from "@shared/chat/cache"
 import { resolveRitualLabels } from "@shared/chat/ritualLabels"
 import type { Conversation, Message } from "@shared/chat/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -26,12 +27,12 @@ import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useMemo, useState } from "react"
 
 import {
-    MARK_READ_MUTATION,
     REPLY_TO_MESSAGE_MUTATION,
     SEND_MESSAGE_MUTATION,
     conversationQueryOptions,
-    conversationsQueryOptions,
+    messagesInfiniteOptions,
 } from "@/graphql/options/conversations"
+import { useMarkAsRead } from "@/hooks/useMarkAsRead"
 import { graphqlFetch } from "@/lib/graphql-client"
 import { cn } from "@/lib/utils"
 import { chatStore, exitMultiSelect, setReplyToMessage } from "@/stores/chatStore"
@@ -64,56 +65,28 @@ export function ChatRoom({ conversationId, currentUserId }: ChatRoomProps) {
 
     const { data: conversation } = useQuery(conversationQueryOptions(conversationId))
 
-    // Mark messages as read whenever the active conversation changes.
-    const markReadMutation = useMutation({
-        mutationFn: () =>
-            graphqlFetch<{ markMessagesAsRead: boolean }>(MARK_READ_MUTATION, {
-                conversationId,
-            }),
-        onSuccess: () => {
-            // Zero out unread badge for this conversation in the list cache.
-            queryClient.setQueryData(
-                conversationsQueryOptions.queryKey,
-                (old: Conversation[] | undefined) =>
-                    old?.map((c) => (c.id === conversationId ? { ...c, unreadCount: 0 } : c))
-            )
-        },
-    })
+    useMarkAsRead(conversationId, currentUserId)
 
     // On entering a conversation:
     //  1. Register as active so socket handlers suppress unread increments.
-    //  2. Mark existing messages as read immediately.
-    //  3. Exit multi-select mode (clear selected messages from previous conversation).
+    //  2. Exit multi-select mode (clear selected messages from previous conversation).
     // All actions share the same [conversationId] trigger — merging into one
     // effect avoids two separate effect runs on every conversation switch.
     useEffect(() => {
         uiStore.setState((s) => ({ ...s, activeConversationId: conversationId }))
-        markReadMutation.mutate()
         exitMultiSelect()
         setReplyToMessage(null)
         return () => {
             uiStore.setState((s) => ({ ...s, activeConversationId: null }))
         }
-        // markReadMutation ref is stable across renders; only conversationId drives re-runs.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [conversationId])
 
-    // Subscribe to the active conversation's unreadCount from the list cache.
-    // When a conversations refetch (e.g. triggered by sendMutation.onSuccess)
-    // overwrites the socket-patched 0 with the DB's stale count, this effect
-    // fires markRead again to keep the DB and cache in sync while we are here.
-    const { data: liveUnreadCount } = useQuery({
-        ...conversationsQueryOptions,
-        select: (convs) => convs.find((c) => c.id === conversationId)?.unreadCount ?? 0,
+    // Lets MessageList tell a new broadcast from an older message with the same text.
+    const rememberKnownMessages = () => ({
+        knownIds: flattenMessages(
+            queryClient.getQueryData(messagesInfiniteOptions(conversationId).queryKey)
+        ).map((message) => message.id),
     })
-
-    useEffect(() => {
-        if ((liveUnreadCount ?? 0) > 0) {
-            markReadMutation.mutate()
-        }
-        // markReadMutation ref is stable; liveUnreadCount drives re-runs.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [liveUnreadCount])
 
     // Send message mutation (mutationKey powers useMutationState in MessageList)
     const sendMutation = useMutation({
@@ -123,6 +96,7 @@ export function ChatRoom({ conversationId, currentUserId }: ChatRoomProps) {
                 conversationId,
                 content,
             }),
+        onMutate: rememberKnownMessages,
         onSuccess: () => {
             // Invalidate messages so the confirmed message from the server
             // replaces the optimistic bubble — guards against server-side
@@ -154,6 +128,7 @@ export function ChatRoom({ conversationId, currentUserId }: ChatRoomProps) {
                 content,
                 replyToMessageId,
             }),
+        onMutate: rememberKnownMessages,
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: ["messages", conversationId] })
             void queryClient.invalidateQueries({ queryKey: ["conversations"] })
@@ -301,6 +276,7 @@ export function ChatRoom({ conversationId, currentUserId }: ChatRoomProps) {
                         currentUserId={currentUserId}
                         conversationType={conversationType}
                         ritualLabels={resolvedLabels}
+                        participants={conversation?.participants}
                     />
                 </motion.div>
 

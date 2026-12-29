@@ -22,6 +22,7 @@ export interface ColorTokens {
     accentForeground: ColorToken
     destructive: ColorToken
     destructiveForeground: ColorToken
+    statusOnline: ColorToken
     border: ColorToken
     input: ColorToken
     ring: ColorToken

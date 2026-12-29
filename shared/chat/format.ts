@@ -2,9 +2,8 @@
  * Text shown in the conversation list on web and mobile.
  */
 
-import type { Message } from "./types"
-
 import { RITUAL_TEXTS } from "./rituals"
+import type { Message } from "./types"
 
 const PREVIEW_LABELS = new Map<string, string>([
     ["IMAGE", "[Image]"],
@@ -44,4 +43,13 @@ export function formatConversationTime(iso: string, now: Date = new Date()): str
     if (date.toDateString() === now.toDateString()) return formatMessageTime(iso)
     if (date.toDateString() === yesterday.toDateString()) return "Yesterday"
     return `${date.getMonth() + 1}/${date.getDate()}`
+}
+
+/** Heading above the messages of one day: "Today", "Yesterday", "M/D" or "YYYY/M/D" */
+export function formatMessageDate(iso: string, now: Date = new Date()): string {
+    const date = new Date(iso)
+    if (date.toDateString() === now.toDateString()) return "Today"
+    const day = formatConversationTime(iso, now)
+    const isOtherYear = date.getFullYear() !== now.getFullYear()
+    return isOtherYear && day !== "Yesterday" ? `${date.getFullYear()}/${day}` : day
 }

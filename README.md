@@ -9,7 +9,7 @@ A modern real-time messaging application inspired by Yahoo Messenger, built with
 - **Online Status**: Live presence indicators for all contacts
 - **Typing Indicators**: See when your friends are typing
 - **Cross-Platform**: Native experiences on Web and Mobile
-- **Secure Authentication**: OAuth-based login (Google, GitHub, Apple) with Magic Link fallback
+- **Secure Authentication**: OAuth-based login (Google, GitHub)
 - **Modern UI**: Responsive design with Tailwind CSS (Web) and NativeWind (Mobile)
 
 ## Technology Stack
@@ -20,7 +20,7 @@ A modern real-time messaging application inspired by Yahoo Messenger, built with
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS 4
 - **State Management**: TanStack Store
-- **GraphQL Client**: Apollo Client
+- **GraphQL Client**: TanStack Query
 - **Real-time**: Socket.io Client
 
 ### Frontend (Mobile)
@@ -29,7 +29,7 @@ A modern real-time messaging application inspired by Yahoo Messenger, built with
 - **Language**: TypeScript
 - **Styling**: NativeWind (Tailwind CSS for React Native)
 - **State Management**: TanStack Store
-- **GraphQL Client**: Apollo Client
+- **GraphQL Client**: TanStack Query
 - **Real-time**: Socket.io Client
 
 ### Backend

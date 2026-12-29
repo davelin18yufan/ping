@@ -10,7 +10,7 @@ This is the **Mobile** frontend for the Ping real-time messaging application, bu
 - **Routing**: Expo Router (file-based routing)
 - **Styling**: NativeWind (Tailwind CSS for React Native)
 - **State Management**: TanStack Store
-- **GraphQL Client**: Apollo Client
+- **GraphQL Client**: TanStack Query
 - **Real-time**: Socket.io-client
 - **Authentication**: Better Auth Expo (OAuth + Deep Linking)
 - **Testing**: Jest + React Native Testing Library
@@ -108,7 +108,7 @@ The Mobile CI pipeline consists of the following parallel jobs:
 
 #### 4. Jest Tests with Coverage
 
-- Runs all 97 Jest unit/integration tests
+- Runs all Jest unit and integration tests
 - Command: `pnpm test:coverage`
 - Generates coverage reports
 - Uploads coverage to Codecov (if configured)
@@ -161,15 +161,14 @@ mobile/
 │   └── _layout.tsx           # Root layout
 ├── components/               # Reusable React Native components
 │   ├── auth/                 # Auth-related components
-│   ├── chat/                 # Chat components
-│   └── common/               # Shared UI components
-├── hooks/                    # Custom React hooks
+│   └── ui/                   # Shared UI components
+├── graphql/                  # Query options
 ├── lib/                      # Core libraries
-│   ├── apollo.ts             # Apollo Client setup (Expo-adapted)
+│   ├── graphqlClient.ts      # GraphQL requests with the session cookie
+│   ├── session.ts            # Query cache, sign-out and clearing user data
 │   ├── socket.ts             # Socket.io client (Expo-adapted)
 │   ├── auth.ts               # Better Auth Expo configuration
-│   └── utils.ts              # Utility functions
-├── constants/                # App constants
+│   └── theme.ts              # Navigation colors
 ├── assets/                   # Images, fonts, etc.
 ├── tests/                    # Test files
 │   ├── unit/                 # Unit tests
@@ -197,18 +196,17 @@ This mobile app shares the following code with the web frontend (`/frontend`):
 
 The app uses **Better Auth Expo** with:
 
-- OAuth providers: Google, GitHub, Apple
+- OAuth providers: Google, GitHub
 - Deep linking for OAuth callbacks
 - Secure session storage (Expo SecureStore)
-- Magic Link backup authentication
 
 ### Deep Link Scheme
 
 ```
-exp+ping://auth/callback
+ping://auth/callback
 ```
 
-Configure this in your OAuth provider settings.
+The backend trusts this scheme. OAuth provider settings use the callback URL of the backend, not this link.
 
 ## Testing
 
@@ -216,7 +214,7 @@ Configure this in your OAuth provider settings.
 
 - **Unit tests**: Individual component/hook tests
 - **Integration tests**: Feature-level tests with mocked dependencies
-- **Setup**: Custom Jest setup with mocked modules (Apollo, Socket.io, Better Auth)
+- **Setup**: Custom Jest setup with mocked modules (NativeWind, `fetch`)
 
 ### Test Configuration
 
@@ -262,7 +260,7 @@ This project uses [Expo Router](https://docs.expo.dev/router/introduction/) for 
 - [NativeWind Documentation](https://www.nativewind.dev/)
 - [Expo Router Documentation](https://docs.expo.dev/router/introduction/)
 - [Better Auth Expo](https://better-auth.com/docs/integrations/expo)
-- [Apollo Client React Native](https://www.apollographql.com/docs/react/integrations/react-native/)
+- [TanStack Query React Native](https://tanstack.com/query/latest/docs/framework/react/react-native)
 
 ## Troubleshooting
 
@@ -292,7 +290,7 @@ pnpm test --clearCache
 
 - Verify `app.config.ts` has correct scheme: `exp+ping`
 - Check OAuth provider has correct callback URL
-- Test deep links with: `npx uri-scheme open exp+ping://auth/callback --ios`
+- Test deep links with: `npx uri-scheme open ping://auth/callback --ios`
 
 ## Contributing
 

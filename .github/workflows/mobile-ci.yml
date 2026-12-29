@@ -7,12 +7,14 @@ on:
       - "feature/**"
     paths:
       - "mobile/**"
+      - "shared/**"
       - ".github/workflows/mobile-ci.yml"
   pull_request:
     branches:
       - main
     paths:
       - "mobile/**"
+      - "shared/**"
       - ".github/workflows/mobile-ci.yml"
 
 defaults:

@@ -71,7 +71,7 @@ removeFriend(friendshipId: ID!): Boolean!    # new — soft removal, no blacklis
 
 | 欄位 | 內容 |
 |------|------|
-| **狀態** | ⏳ Backend ✅、Web ✅；Mobile 登入與聊天 🟡 待 review、待實機驗證 |
+| **狀態** | ⏳ Backend ✅、Web ✅；Mobile 登入與聊天 🟡 已合併（PR #55），待實機驗證 |
 | **優先級** | P0 |
 | **負責** | Backend ✅ / Frontend Web ✅ |
 | **依賴** | Feature 1.2.1（好友系統，已合併 PR #32）|
@@ -302,7 +302,7 @@ type Mutation {
 - Frontend：訊息泡泡 reaction strip UI、長按/hover 選擇 emoji panel
 - Mobile：ReactionPicker（Pressable long press trigger）
 
-**B. 貼圖系統（Sticker，仿 Yahoo 即時通嗆聲娃娃）** — 🟡 Backend + Web 待 review
+**B. 貼圖系統（Sticker，仿 Yahoo 即時通嗆聲娃娃）** — ⏳ Backend + Web ✅（PR #51）、Mobile 🔲
 - 已完成：`stickerPacks`、`sendSticker`、Web 選單與顯示、原創「Banter」貼圖包 8 張（靜態 SVG，`bun run db:seed:stickers`）
 - 未完成：停用貼圖包（TC-S-03、TC-S-10，需新增 `isActive` 欄位與 migration）、動態貼圖、搜尋、引用與釘選列的貼圖顯示、Mobile
 - 原始規劃：
@@ -311,7 +311,7 @@ type Mutation {
 - Frontend：Sticker Picker UI（分頁包 + 搜尋）、內嵌動畫顯示
 - Mobile：同 Web，使用 `react-native-fast-image` 支援 GIF
 
-**C. 聊天室主題與背景（Chat Themes）** — 🟡 Backend + Web 待 review
+**C. 聊天室主題與背景（Chat Themes）** — ⏳ Backend + Web ✅（PR #51）、Mobile 🔲
 - 已完成：採全域主題（`User.themeSlug`）、`updateUserTheme`、Frost / Amber / Pine 與粒子效果、膠囊列主題選擇（存到帳號）
 - 未完成：自訂背景色/漸層、Mobile
 - 原始規劃：
@@ -462,16 +462,16 @@ type Mutation {
 | 1.2 UI/UX + 好友 | 2/2 ✅ | 303+ (128 backend + 175 frontend) |
 | 1.3 聊天系統 | 1.3.1 ✅ / 1.3.3 ⏳（Mobile 待完成）| 22 backend + 238 frontend (1.3.1) |
 | 1.4 即時功能 | 2/3 ✅ (1.4.1 + 1.2.2 完成) / 1.4.2 ⏳ | 20 + 19 + 19 (1.4.2 backend) |
-| **測試總計** | **Backend 187 / Web 331 / Mobile 100** | **PR #51 待 review** |
+| **測試總計** | **Backend 234 / Web 390 / Mobile 87** | Mobile 的 Expo 範本測試已移除 |
 
 ---
 
-**最後更新**：2026-12-28
-**當前 Sprint**：Feature 1.4.2 貼圖與主題（Backend + Web 🟡 待 review，PR #51）
-**最新進展**：貼圖與主題的 Backend + Web 完成；依賴大版本升級已併入同一分支（PR #48、#49、#50）。Feature 1.3.3 的 Backend + Web 已於 2026-03-30 合併（PR #44）。
+**最後更新**：2026-12-29
+**當前 Sprint**：Feature 1.3.1 Mobile 登入與聊天（已合併，PR #55；🟡 待實機驗證）
+**最新進展**：Mobile 可登入並收發即時訊息。貼圖與主題的 Backend + Web 完成；依賴大版本升級已併入同一分支（PR #48、#49、#50）。Feature 1.3.3 的 Backend + Web 已於 2026-03-30 合併（PR #44）。
 
 **下一步優先順序**：
-1. PR #51 review 與合併，之後執行 migration 和 `bun run db:seed:stickers`
+1. Feature 1.3.1 Mobile 實機驗證（步驟見 `docs/architecture/mobile.md` 第十三節）；部署時執行 migration 和 `bun run db:seed:stickers`
 2. Feature 1.3.3 Mobile：MessageBubbleWrapper.native + MessageActionSheet
 3. Feature 1.4.2 Mobile：貼圖與主題
 4. Feature 1.4.2 即時反應：測試規格與 `MessageReaction` 設計

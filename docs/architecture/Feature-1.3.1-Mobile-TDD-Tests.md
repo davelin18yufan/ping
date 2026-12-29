@@ -218,11 +218,11 @@
 
 ## 十、完成標準
 
-- [ ] 本文件的自動測試全部通過，現有 Backend、Web、Mobile 測試不退步
-- [ ] `mobile/` 不再有 Apollo、Magic Link 與 Expo 範本頁
-- [ ] 樣式使用 NativeWind 與共用 design tokens，沒有 `StyleSheet.create` 或寫死的顏色
+- [x] 本文件的自動測試全部通過，現有 Backend、Web、Mobile 測試不退步
+- [x] `mobile/` 不再有 Apollo、Magic Link 與 Expo 範本頁
+- [x] 樣式使用 NativeWind 與共用 design tokens，沒有 `StyleSheet.create` 或寫死的顏色（Google 標誌的品牌色除外）
 - [ ] 第九節在至少一台實機完成
-- [ ] 更新 `mobile.md`、`MULTI_AGENT_PLAN.md`、`docs/task-board.md`
+- [x] 更新 `mobile.md`、`MULTI_AGENT_PLAN.md`、`docs/task-board.md`
 
 ## 十一、建議順序
 

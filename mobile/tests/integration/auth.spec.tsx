@@ -5,160 +5,58 @@
  * edges of the app are faked: fetch, the browser, SecureStore and the socket.
  */
 
-import { render } from "@testing-library/react-native"
-import { ExpoRoot } from "expo-router"
-import {
-    act,
-    cleanup,
-    fireEvent,
-    getMockContext,
-    screen,
-    waitFor,
-} from "expo-router/testing-library"
+import { fireEvent, screen, waitFor } from "expo-router/testing-library"
 import * as WebBrowser from "expo-web-browser"
 import { io } from "socket.io-client"
 
-import { authClient } from "@/lib/auth"
-import { clearSession, queryClient } from "@/lib/session"
+import { queryClient } from "@/lib/session"
 import { chatStore } from "@/stores/chatStore"
 
-const mockStorage = new Map<string, string>()
-jest.mock("expo-secure-store", () => ({
-    getItem: (key: string) => mockStorage.get(key) ?? null,
-    setItem: (key: string, value: string) => void mockStorage.set(key, value),
-    getItemAsync: async (key: string) => mockStorage.get(key) ?? null,
-    setItemAsync: async (key: string, value: string) =>
-        void mockStorage.set(key, value),
-    deleteItemAsync: async (key: string) => void mockStorage.delete(key),
-}))
+import {
+    NOT_SIGNED_IN,
+    SESSION_COOKIE,
+    graphqlError,
+    json,
+    open,
+    press,
+    receive,
+    saveSession,
+    sent,
+    server,
+    type UserId,
+} from "../helpers/app"
+import { sockets, storage } from "../helpers/edges"
 
-jest.mock("expo-web-browser", () => ({
-    openAuthSessionAsync: jest.fn(),
-    dismissAuthSession: jest.fn(),
-}))
-
-type Handler = (...args: unknown[]) => void
-const mockHandlers = new Map<string, Handler>()
-const mockDisconnect = jest.fn()
-jest.mock("socket.io-client", () => ({
-    io: jest.fn(() => ({
-        on: (event: string, handler: Handler) =>
-            mockHandlers.set(event, handler),
-        disconnect: mockDisconnect,
-    })),
-}))
-
-const TOKEN = "better-auth.session_token"
-const NOT_SIGNED_IN = "Sign in to start chatting"
 const NETWORK_ERROR = "Can't reach Ping. Check your connection and try again."
 
-const users = {
-    alice: { id: "alice", name: "Alice Chen", email: "alice@test.com" },
-    bob: { id: "bob", name: "Bob Lin", email: "bob@test.com" },
-}
-
-/** Requests the app sent, and how the fake server answers them */
-let requests: { path: string; headers: Headers; init: RequestInit }[]
-let server: {
-    offline: boolean
-    graphql: () => Response
-}
-
-const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), {
-        status,
-        headers: { "Content-Type": "application/json" },
-    })
-
-function sessionFor(headers: Headers) {
-    const name = headers.get("cookie")?.match(/session_token=(\w+)/)?.[1]
-    const user = users[name as keyof typeof users]
-    if (!user) return null
-    const now = new Date().toISOString()
-    return {
-        user: { ...user, image: null, createdAt: now, updatedAt: now },
-        session: {
-            id: `session-${user.id}`,
-            token: user.id,
-            userId: user.id,
-            expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
-        },
-    }
-}
-
-const fakeFetch = async (input: RequestInfo | URL, init: RequestInit = {}) => {
-    const path = new URL(String(input)).pathname
-    const headers = new Headers(init.headers)
-    requests.push({ path, headers, init })
-    if (server.offline) throw new TypeError("Network request failed")
-
-    if (path.endsWith("/get-session")) return json(sessionFor(headers))
-    if (path.endsWith("/sign-in/social"))
-        return json({ url: "https://github.com/login", redirect: true })
-    if (path.endsWith("/sign-out")) return json({ success: true })
-    if (path.endsWith("/graphql")) return server.graphql()
-    return json({}, 404)
-}
-
-const sent = (path: string) => requests.filter((r) => r.path.endsWith(path))
-
-function saveSession(name: keyof typeof users) {
-    mockStorage.set("ping_cookie", JSON.stringify({ [TOKEN]: { value: name } }))
-}
-
 /** What the browser hands back after a finished sign-in */
-function browserReturns(name: keyof typeof users) {
-    const cookie = encodeURIComponent(`${TOKEN}=${name}; Path=/; HttpOnly`)
+function browserReturns(name: UserId) {
+    const cookie = encodeURIComponent(
+        `${SESSION_COOKIE}=${name}; Path=/; HttpOnly`
+    )
     jest.mocked(WebBrowser.openAuthSessionAsync).mockResolvedValue({
         type: "success",
         url: `ping://auth/callback?cookie=${cookie}`,
     })
 }
 
-/** Like renderRouter, which would switch to fake timers and stall the requests */
-function open(initialUrl = "/") {
-    process.env.EXPO_ROUTER_IMPORT_MODE = "sync"
-    render(<ExpoRoot context={getMockContext("./app")} location={initialUrl} />)
-}
-const press = (name: string | RegExp) =>
-    fireEvent.press(screen.getByRole("button", { name }))
 const openProfile = async () => {
     fireEvent.press(await screen.findByRole("button", { name: /^Profile/ }))
     return screen.findByRole("button", { name: "Sign out" })
 }
 
-beforeEach(async () => {
-    jest.clearAllMocks()
-    mockStorage.clear()
-    mockHandlers.clear()
-    requests = []
-    server = {
-        offline: false,
-        graphql: () => json({ data: { conversations: [] } }),
-    }
-    jest.mocked(fetch).mockImplementation(fakeFetch)
-    await clearSession()
-    // The session has not been checked yet when the app starts
-    const session = authClient.$store.atoms.session
-    session?.set({ ...session.get(), isPending: true })
-    requests = []
-})
-
-afterEach(() => {
-    cleanup()
-    // Its cleanup timers would keep Jest running
-    queryClient.clear()
-})
-
 describe("signed out (TC-M-L-01)", () => {
-    it.each(["/", "/profile"])("shows sign-in instead of %s", async (url) => {
-        open(url)
-        expect(await screen.findByText(NOT_SIGNED_IN)).toBeOnTheScreen()
-        expect(screen.queryByText("No conversations yet")).toBeNull()
-        expect(screen.queryByText("Sign out")).toBeNull()
-        expect(sent("/graphql")).toHaveLength(0)
-        expect(io).not.toHaveBeenCalled()
-    })
+    it.each(["/", "/profile", "/chats/abc"])(
+        "shows sign-in instead of %s",
+        async (url) => {
+            open(url)
+            expect(await screen.findByText(NOT_SIGNED_IN)).toBeOnTheScreen()
+            expect(screen.queryByText("No conversations yet")).toBeNull()
+            expect(screen.queryByText("Sign out")).toBeNull()
+            expect(sent("/graphql")).toHaveLength(0)
+            expect(io).not.toHaveBeenCalled()
+        }
+    )
 
     it("does not flash the sign-in screen while checking", async () => {
         saveSession("alice")
@@ -264,7 +162,7 @@ describe("requests carry the session (TC-M-L-06)", () => {
         open()
         await screen.findByText("No conversations yet")
 
-        const cookie = expect.stringContaining(`${TOKEN}=alice`)
+        const cookie = expect.stringContaining(`${SESSION_COOKIE}=alice`)
         const { headers, init } = sent("/graphql")[0]!
         expect(headers.get("cookie")).toEqual(cookie)
         expect(headers.has("authorization")).toBe(false)
@@ -284,10 +182,10 @@ describe("signing out (TC-M-L-07)", () => {
 
     async function expectSignedOut() {
         expect(await screen.findByText(NOT_SIGNED_IN)).toBeOnTheScreen()
-        expect(mockDisconnect).toHaveBeenCalled()
+        expect(sockets.at(-1)?.disconnect).toHaveBeenCalled()
         expect(queryClient.getQueryCache().getAll()).toEqual([])
         expect(chatStore.state.draftMessages).toEqual({})
-        expect([...mockStorage.values()].join()).not.toMatch(/alice/i)
+        expect([...storage.values()].join()).not.toMatch(/alice/i)
     }
 
     it("clears everything on the device", async () => {
@@ -327,32 +225,19 @@ describe("signing out (TC-M-L-07)", () => {
 describe("expired session (TC-M-L-08)", () => {
     beforeEach(() => saveSession("alice"))
 
-    const unauthenticated = () =>
-        json({
-            errors: [
-                {
-                    message: "Not authenticated",
-                    extensions: { code: "UNAUTHENTICATED" },
-                },
-            ],
-        })
-
     it("returns to sign-in when GraphQL rejects the session", async () => {
-        server.graphql = unauthenticated
+        server.graphql.Conversations = () => graphqlError("UNAUTHENTICATED")
         open()
         expect(await screen.findByText(NOT_SIGNED_IN)).toBeOnTheScreen()
-        expect(mockStorage.get("ping_cookie")).toBe("{}")
+        expect(storage.get("ping_cookie")).toBe("{}")
     })
 
     it("returns to sign-in when the socket rejects the session", async () => {
         open()
-        await waitFor(() =>
-            expect(mockHandlers.has("connect_error")).toBe(true)
-        )
-        act(() =>
-            mockHandlers.get("connect_error")?.(
-                new Error("Unauthorized: Invalid session")
-            )
+        await waitFor(() => expect(sockets).toHaveLength(1))
+        await receive(
+            "connect_error",
+            new Error("Unauthorized: Invalid session")
         )
         expect(await screen.findByText(NOT_SIGNED_IN)).toBeOnTheScreen()
     })
@@ -366,7 +251,7 @@ describe("expired session (TC-M-L-08)", () => {
             },
         ],
     ])("stays signed in after %s", async (_name, graphql) => {
-        server.graphql = graphql
+        server.graphql.Conversations = graphql
         open()
         expect(
             await screen.findByRole(
@@ -375,10 +260,11 @@ describe("expired session (TC-M-L-08)", () => {
                 { timeout: 6000 } // After the automatic retries
             )
         ).toBeOnTheScreen()
-        act(() => mockHandlers.get("connect_error")?.(new Error("timeout")))
+        await receive("connect_error", new Error("timeout"))
         expect(screen.queryByText(NOT_SIGNED_IN)).toBeNull()
 
-        server.graphql = () => json({ data: { conversations: [] } })
+        server.graphql.Conversations = () =>
+            json({ data: { conversations: [] } })
         press("Try again")
         expect(
             await screen.findByText("No conversations yet")
@@ -388,10 +274,10 @@ describe("expired session (TC-M-L-08)", () => {
 
 describe("callback link (TC-M-L-09)", () => {
     it("does not sign in with a cookie from the link", async () => {
-        const cookie = encodeURIComponent(`${TOKEN}=bob`)
+        const cookie = encodeURIComponent(`${SESSION_COOKIE}=bob`)
         open(`/auth/callback?cookie=${cookie}&code=1`)
         expect(await screen.findByText(NOT_SIGNED_IN)).toBeOnTheScreen()
-        expect(mockStorage.get("ping_cookie") ?? "").not.toContain("bob")
+        expect(storage.get("ping_cookie") ?? "").not.toContain("bob")
     })
 
     it("keeps the current account when opened while signed in", async () => {

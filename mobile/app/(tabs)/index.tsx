@@ -1,16 +1,35 @@
-import { getMessagePreview } from "@shared/chat/format"
-import type { Conversation } from "@shared/chat/types"
+import { sortConversations } from "@shared/chat/cache"
 import { useQuery } from "@tanstack/react-query"
-import { ActivityIndicator, FlatList, Text, View } from "react-native"
+import { useState } from "react"
+import {
+    ActivityIndicator,
+    FlatList,
+    RefreshControl,
+    Text,
+    View,
+} from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
+import { ConnectionBanner } from "@/components/chat/connectionBanner"
+import { ConversationRow } from "@/components/chat/conversationRow"
 import { Button } from "@/components/ui/button"
 import { conversationsQueryOptions } from "@/graphql/conversations"
 import { authClient } from "@/lib/auth"
 
 export default function ChatsScreen() {
     const currentUserId = authClient.useSession().data?.user.id ?? ""
-    const { data, isError, refetch } = useQuery(conversationsQueryOptions)
+    const { data, isError, refetch } = useQuery({
+        ...conversationsQueryOptions,
+        select: sortConversations,
+    })
+    // Only for pulling down, not for updates in the background
+    const [isRefreshing, setIsRefreshing] = useState(false)
+
+    const handleRefresh = async () => {
+        setIsRefreshing(true)
+        await refetch()
+        setIsRefreshing(false)
+    }
 
     return (
         <SafeAreaView edges={["top"]} className="flex-1 bg-background">
@@ -20,8 +39,10 @@ export default function ChatsScreen() {
             >
                 Chats
             </Text>
+            <ConnectionBanner />
             {data ? (
                 <FlatList
+                    testID="conversation-list"
                     data={data}
                     keyExtractor={(conversation) => conversation.id}
                     renderItem={({ item }) => (
@@ -30,6 +51,12 @@ export default function ChatsScreen() {
                             currentUserId={currentUserId}
                         />
                     )}
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={isRefreshing}
+                            onRefresh={handleRefresh}
+                        />
+                    }
                     ListEmptyComponent={
                         <Text className="p-8 text-center text-base text-foreground">
                             No conversations yet
@@ -59,36 +86,5 @@ export default function ChatsScreen() {
                 />
             )}
         </SafeAreaView>
-    )
-}
-
-function ConversationRow({
-    conversation,
-    currentUserId,
-}: {
-    conversation: Conversation
-    currentUserId: string
-}) {
-    const isGroup = conversation.type === "GROUP"
-    const other = conversation.participants.find(
-        ({ user }) => user.id !== currentUserId
-    )
-    const name = isGroup ? conversation.name : other?.user.name
-
-    return (
-        <View className="border-b border-border px-5 py-3">
-            <Text
-                numberOfLines={1}
-                className="text-base font-semibold text-foreground"
-            >
-                {name ?? (isGroup ? "Group" : "Unknown")}
-            </Text>
-            <Text numberOfLines={1} className="text-sm text-foreground">
-                {getMessagePreview(conversation.lastMessage, {
-                    currentUserId,
-                    isGroup,
-                })}
-            </Text>
-        </View>
     )
 }

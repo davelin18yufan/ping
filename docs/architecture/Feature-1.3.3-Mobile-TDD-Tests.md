@@ -38,6 +38,7 @@
 | P-6 | 收回已釘選的訊息時，釘選不會解除 | 釘選列顯示一則空白訊息 |
 | P-7 | `replyTo` 沒有 `messageType` | 引用貼圖、圖片或儀式時，引用區塊是空白 |
 | P-8 | Web 沒有監聽 `message:pinned`、`message:unpinned`、`message:deleted` | 別人釘選或收回後，要重新整理才看得到 |
+| P-9 | `conversations` 查詢把 `pinnedMessageId` 固定為 `null`（實作時發現） | 從對話列表取得的 `pinnedMessage` 一定是空的 |
 
 ---
 
@@ -74,9 +75,9 @@ Mobile 沿用 1.3.1 的做法：只假造邊界（`fetch`、`socket.io-client`�
 
 **TC-B-A-01：只對自己刪除（P-1、D-1）** — Alice 對 Bob 的訊息執行 `deleteMessage(scope: OWN)` → 回傳 `true`；Alice 的 `messages` 不再包含它，Bob 的仍有。邊界：重複執行 → 仍回傳 `true`，不報錯；不在對話中 → `FORBIDDEN`；訊息不存在 → `NOT_FOUND`
 
-**TC-B-A-02：隱藏後列表一致（D-2）** — Alice 隱藏對話中最新的一則 → Alice 的 `lastMessage` 改為前一則，`unreadCount` 不計入它；Bob 不受影響。邊界：隱藏全部訊息 → `lastMessage` 為 `null`
+**TC-B-A-02：隱藏後列表一致（D-2）** — Alice 隱藏對話中最新的一則 → Alice 的 `lastMessage` 改為前一則，`unreadCount` 不計入它；Bob 不受影響。邊界：隱藏全部訊息 → `lastMessage` 為 `null`；對話列表的排序也不計入被隱藏的訊息
 
-**TC-B-A-03：隱藏已釘選的訊息（D-2）** — Alice 隱藏釘選中的訊息 → Alice 的 `pinnedMessage` 為 `null`，Bob 的仍是那則
+**TC-B-A-03：隱藏已釘選的訊息（D-2）** — Alice 隱藏釘選中的訊息 → Alice 的 `pinnedMessage` 為 `null`，Bob 的仍是那則（`conversations` 查詢也要正確，P-9）
 
 **TC-B-A-04：回覆的引用不受隱藏影響（D-3）** — Alice 隱藏 Bob 的訊息 M，Bob 回覆 M → Alice 看得到 Bob 的回覆，且 `replyTo.id` 為 M
 

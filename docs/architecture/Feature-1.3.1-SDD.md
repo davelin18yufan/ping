@@ -463,7 +463,7 @@ emit 'authenticated' 給用戶端
 #### 新增 Socket Events（由心跳機制觸發）
 
 Client → Server:
-- `heartbeat` — 前台活躍時每 30s 送出一次（刷新 Redis TTL，保持在線）
+- `heartbeat` — 前台活躍時每 30s 送出一次（刷新 Redis TTL，保持在線；原本離線時廣播恢復上線）
 - `user:away` — 切換背景 / 頁面關閉時立即送出
 
 Server → Client（broadcast 到用戶所屬 conversation rooms）:
@@ -477,6 +477,9 @@ Server → Client（broadcast 到用戶所屬 conversation rooms）:
 | **Offline** | 35s 無 heartbeat（TTL 到期） | key 自然消失 |
 | **Offline** | 明確送出 `user:away` event | 立即 `del user:online:{id}` |
 | **Offline** | Socket 斷線且無其他 socket | 立即 `del user:online:{id}` |
+| **Online（恢復）** | 離線後收到 `heartbeat`（回到前景或 TTL 已過期） | `SET user:online:{id} "true" EX 35 GET` 舊值為空 → 廣播 `presence:changed { isOnline: true }` |
+
+`heartbeat` 只在狀態由離線變為在線時廣播；在線時只延長 TTL。測試規格見 `Feature-1.4.1-Presence-Return-TDD-Tests.md`。
 
 #### Web 前端（useHeartbeat hook）
 

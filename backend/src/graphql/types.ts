@@ -94,6 +94,7 @@ export type ParticipantRecord = {
 export type ReplyToRecord = {
     id: string
     content: string | null
+    messageType: MessageType
     senderId: string
     deletedAt: string | null
 }

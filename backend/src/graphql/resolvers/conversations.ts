@@ -113,10 +113,18 @@ type RawMessageRow = {
     replyTo?: {
         id: string
         content: string | null
+        messageType: MessageType
         senderId: string
         deletedAt: Date | null
     } | null
 }
+
+/** Message types that make sense outside the conversation they were sent in. */
+const FORWARDABLE_TYPES = new Set<MessageType>([
+    MessageType.TEXT,
+    MessageType.IMAGE,
+    MessageType.STICKER,
+])
 
 function toMessageParent(m: RawMessageRow): MessageParent {
     return {
@@ -136,6 +144,7 @@ function toMessageParent(m: RawMessageRow): MessageParent {
             ? {
                   id: m.replyTo.id,
                   content: m.replyTo.content,
+                  messageType: m.replyTo.messageType,
                   senderId: m.replyTo.senderId,
                   deletedAt: m.replyTo.deletedAt ? m.replyTo.deletedAt.toISOString() : null,
               }
@@ -168,6 +177,7 @@ const Query = {
             onlyOwnerCanKick: boolean
             onlyOwnerCanEdit: boolean
             allowRituals: boolean
+            pinnedMessageId: string | null
             createdAt: Date
         }
 
@@ -185,10 +195,16 @@ const Query = {
                 c."onlyOwnerCanKick",
                 c."onlyOwnerCanEdit",
                 c."allowRituals",
+                c."pinnedMessageId",
                 c."createdAt"
             FROM "ConversationParticipant" cp
             JOIN "Conversation" c ON c.id = cp."conversationId"
+            -- Messages the user removed for themselves do not count as activity
             LEFT JOIN "Message" m ON m."conversationId" = c.id
+                AND NOT EXISTS (
+                    SELECT 1 FROM "MessageHide" h
+                    WHERE h."messageId" = m.id AND h."userId" = ${userId}
+                )
             WHERE cp."userId" = ${userId}
             GROUP BY c.id
             ORDER BY
@@ -233,7 +249,7 @@ const Query = {
             onlyOwnerCanEdit: c.onlyOwnerCanEdit,
             allowRituals: c.allowRituals,
             ritualLabels: labelsByConvId.get(c.id) ?? [],
-            pinnedMessageId: null, // not included in this raw query
+            pinnedMessageId: c.pinnedMessageId,
             createdAt: c.createdAt.toISOString(),
         }))
     },
@@ -352,6 +368,9 @@ const Query = {
             }
         }
 
+        // Messages the viewer removed for themselves stay out of every page
+        whereFilter = { ...whereFilter, hides: { none: { userId } } }
+
         // Fetch limit+1 to determine if there's another page
         const rawMessages = await context.prisma.message.findMany({
             where: whereFilter,
@@ -373,6 +392,7 @@ const Query = {
                     select: {
                         id: true,
                         content: true,
+                        messageType: true,
                         senderId: true,
                         deletedAt: true,
                     },
@@ -1455,6 +1475,7 @@ const Mutation = {
                     select: {
                         id: true,
                         content: true,
+                        messageType: true,
                         senderId: true,
                         deletedAt: true,
                     },
@@ -1531,7 +1552,13 @@ const Mutation = {
                     pinnedAt: true,
                     deletedAt: true,
                     replyTo: {
-                        select: { id: true, content: true, senderId: true, deletedAt: true },
+                        select: {
+                            id: true,
+                            content: true,
+                            messageType: true,
+                            senderId: true,
+                            deletedAt: true,
+                        },
                     },
                 },
             })
@@ -1543,8 +1570,17 @@ const Mutation = {
             return toMessageParent(existingMsg)
         }
 
-        // Pin message and update conversation in a transaction
-        const [updatedMsg] = await context.prisma.$transaction([
+        // Pin message and update conversation in a transaction. One pin per
+        // conversation: any other pinned message there is unpinned first.
+        const [, updatedMsg] = await context.prisma.$transaction([
+            context.prisma.message.updateMany({
+                where: {
+                    conversationId: msg.conversationId,
+                    pinnedAt: { not: null },
+                    id: { not: args.messageId },
+                },
+                data: { pinnedAt: null },
+            }),
             context.prisma.message.update({
                 where: { id: args.messageId },
                 data: { pinnedAt: new Date() },
@@ -1633,7 +1669,13 @@ const Mutation = {
                     pinnedAt: true,
                     deletedAt: true,
                     replyTo: {
-                        select: { id: true, content: true, senderId: true, deletedAt: true },
+                        select: {
+                            id: true,
+                            content: true,
+                            messageType: true,
+                            senderId: true,
+                            deletedAt: true,
+                        },
                     },
                 },
             })
@@ -1663,9 +1705,9 @@ const Mutation = {
                     deletedAt: true,
                 },
             }),
-            // Always clear pinnedMessageId — handles both consistent and inconsistent state
-            context.prisma.conversation.update({
-                where: { id: msg.conversationId },
+            // Clear the conversation's pin only if it is this message
+            context.prisma.conversation.updateMany({
+                where: { id: msg.conversationId, pinnedMessageId: args.messageId },
                 data: { pinnedMessageId: null },
             }),
         ])
@@ -1735,10 +1777,17 @@ const Mutation = {
                 })
             }
 
-            await context.prisma.message.update({
-                where: { id: args.messageId },
-                data: { content: null, deletedAt: new Date() },
-            })
+            // A retracted message cannot stay pinned
+            await context.prisma.$transaction([
+                context.prisma.message.update({
+                    where: { id: args.messageId },
+                    data: { content: null, deletedAt: new Date(), pinnedAt: null },
+                }),
+                context.prisma.conversation.updateMany({
+                    where: { id: msg.conversationId, pinnedMessageId: args.messageId },
+                    data: { pinnedMessageId: null },
+                }),
+            ])
 
             try {
                 const io = getIO()
@@ -1754,14 +1803,19 @@ const Mutation = {
             return true
         }
 
-        // scope=OWN: stub — MessageHide table not yet implemented
-        // Caller must still be a participant in the conversation to prevent data enumeration
+        // scope=OWN: hide the message for the caller only. The caller must be a
+        // participant, so outsiders cannot probe message ids.
         const participant = await getParticipant(context.prisma, msg.conversationId, userId)
         if (!participant) {
             throw new GraphQLError("Not a participant of this conversation", {
                 extensions: { code: "FORBIDDEN", status: 403 },
             })
         }
+
+        await context.prisma.messageHide.createMany({
+            data: { userId, messageId: args.messageId },
+            skipDuplicates: true,
+        })
 
         return true
     },
@@ -1787,6 +1841,7 @@ const Mutation = {
                 deletedAt: true,
                 messageType: true,
                 stickerId: true,
+                imageUrl: true,
             },
         })
 
@@ -1817,6 +1872,13 @@ const Mutation = {
             })
         }
 
+        // Rituals and sonic pings are meant for the people in that conversation
+        if (!FORWARDABLE_TYPES.has(srcMsg.messageType)) {
+            throw new GraphQLError("This kind of message cannot be forwarded", {
+                extensions: { code: "BAD_USER_INPUT", status: 400 },
+            })
+        }
+
         // Verify caller is participant in the target conversation
         const targetParticipant = await getParticipant(
             context.prisma,
@@ -1834,7 +1896,8 @@ const Mutation = {
                 conversationId: args.targetConversationId,
                 senderId: userId,
                 content: srcMsg.content,
-                messageType: srcMsg.stickerId ? MessageType.STICKER : MessageType.TEXT,
+                messageType: srcMsg.messageType,
+                imageUrl: srcMsg.imageUrl,
                 stickerId: srcMsg.stickerId,
             },
             select: {
@@ -1898,8 +1961,12 @@ const Conversation = {
     ): Promise<MessageParent | null> => {
         if (!parent.pinnedMessageId) return null
 
-        const msg = await context.prisma.message.findUnique({
-            where: { id: parent.pinnedMessageId },
+        // A pinned message the viewer removed for themselves is not pinned for them
+        const msg = await context.prisma.message.findFirst({
+            where: {
+                id: parent.pinnedMessageId,
+                ...(context.userId ? { hides: { none: { userId: context.userId } } } : {}),
+            },
             select: {
                 id: true,
                 conversationId: true,
@@ -1912,7 +1979,15 @@ const Conversation = {
                 replyToId: true,
                 pinnedAt: true,
                 deletedAt: true,
-                replyTo: { select: { id: true, content: true, senderId: true, deletedAt: true } },
+                replyTo: {
+                    select: {
+                        id: true,
+                        content: true,
+                        messageType: true,
+                        senderId: true,
+                        deletedAt: true,
+                    },
+                },
             },
         })
 
@@ -1944,6 +2019,7 @@ const Conversation = {
                 where: {
                     conversationId: parent.id,
                     senderId: { not: context.userId },
+                    hides: { none: { userId: context.userId } },
                 },
             })
         }
@@ -1953,6 +2029,7 @@ const Conversation = {
                 conversationId: parent.id,
                 createdAt: { gt: participant.lastReadAt },
                 senderId: { not: context.userId },
+                hides: { none: { userId: context.userId } },
             },
         })
     },
@@ -2012,7 +2089,7 @@ const Message = {
                 conversationId: parent.conversationId,
                 senderId: parent.replyTo.senderId,
                 content: parent.replyTo.content,
-                messageType: MessageType.TEXT,
+                messageType: parent.replyTo.messageType,
                 imageUrl: null,
                 stickerId: null,
                 createdAt: "",

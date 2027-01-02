@@ -8,6 +8,7 @@
  * TC-B-36: deleteMessage(EVERYONE) — sender soft-deletes within 24 h
  * TC-B-37: deleteMessage(EVERYONE) — non-sender gets FORBIDDEN
  * TC-B-38: forwardMessage — creates new message in target conversation
+ * TC-B-A-05: forwardMessage — caller must be in the source conversation
  */
 
 import { describe, test, expect, beforeEach, afterEach } from "bun:test"
@@ -607,6 +608,77 @@ describe("Feature 1.3.3 - Message Actions (Backend)", () => {
 
         expect(result.errors).toBeDefined()
         expect(result.errors?.[0]?.extensions?.code).toBe("FORBIDDEN")
+    })
+
+    // TC-B-A-05 (docs/architecture/Feature-1.3.3-Mobile-TDD-Tests.md): the caller
+    // must be in the source conversation, or anyone with a message id could read it
+    describe("TC-B-A-05: forwardMessage requires access to the source message", () => {
+        const FORWARD = `mutation Forward($messageId: ID!, $targetConversationId: ID!) {
+            forwardMessage(messageId: $messageId, targetConversationId: $targetConversationId) { id }
+        }`
+
+        test("outsider forwarding into their own conversation gets FORBIDDEN", async () => {
+            const aliceBobConvId = await createConversation(prisma, USER_ALICE.id, USER_BOB.id)
+            const carolBobConvId = await createConversation(prisma, USER_CAROL.id, USER_BOB.id)
+            const secretId = await createMessage(prisma, aliceBobConvId, USER_ALICE.id, "secret")
+            const carolToken = await createSession(prisma, USER_CAROL.id)
+
+            const result = await gql(
+                FORWARD,
+                { messageId: secretId, targetConversationId: carolBobConvId },
+                carolToken
+            )
+
+            expect(result.errors?.[0]?.extensions?.code).toBe("FORBIDDEN")
+            expect(result.data?.forwardMessage ?? null).toBeNull()
+            const copies = await prisma.message.count({
+                where: { conversationId: carolBobConvId },
+            })
+            expect(copies).toBe(0)
+        })
+
+        test("outsider cannot learn that a message was retracted", async () => {
+            const aliceBobConvId = await createConversation(prisma, USER_ALICE.id, USER_BOB.id)
+            const carolBobConvId = await createConversation(prisma, USER_CAROL.id, USER_BOB.id)
+            const retracted = await prisma.message.create({
+                data: {
+                    conversationId: aliceBobConvId,
+                    senderId: USER_ALICE.id,
+                    content: null,
+                    messageType: "TEXT",
+                    deletedAt: new Date(),
+                },
+            })
+            const carolToken = await createSession(prisma, USER_CAROL.id)
+
+            const result = await gql(
+                FORWARD,
+                { messageId: retracted.id, targetConversationId: carolBobConvId },
+                carolToken
+            )
+
+            expect(result.errors?.[0]?.extensions?.code).toBe("FORBIDDEN")
+        })
+
+        test("participant can forward to another conversation they are in", async () => {
+            const aliceBobConvId = await createConversation(prisma, USER_ALICE.id, USER_BOB.id)
+            const bobCarolConvId = await createConversation(prisma, USER_BOB.id, USER_CAROL.id)
+            const msgId = await createMessage(prisma, aliceBobConvId, USER_ALICE.id, "pass it on")
+            const bobToken = await createSession(prisma, USER_BOB.id)
+
+            const result = await gql(
+                FORWARD,
+                { messageId: msgId, targetConversationId: bobCarolConvId },
+                bobToken
+            )
+
+            expect(result.errors).toBeUndefined()
+            const copy = await prisma.message.findFirst({
+                where: { conversationId: bobCarolConvId },
+            })
+            expect(copy?.content).toBe("pass it on")
+            expect(copy?.senderId).toBe(USER_BOB.id)
+        })
     })
 
     test("TC-B-38c: forwardMessage deleted message returns BAD_USER_INPUT", async () => {

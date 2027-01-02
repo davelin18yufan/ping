@@ -1,5 +1,6 @@
 /** Chat room (TC-M-C-05 to TC-M-C-14) */
 
+import { formatMessageDate } from "@shared/chat/format"
 import type { Message } from "@shared/chat/types"
 import { router } from "expo-router"
 import {
@@ -89,8 +90,9 @@ it("opens from the list and shows messages in order (TC-M-C-05)", async () => {
     fireEvent.press(await screen.findByTestId("conversation-row"))
     await screen.findByText("mine")
     expect(shown()).toEqual(["first", "second", "mine"])
-    expect(screen.getByText("3/4")).toBeOnTheScreen()
-    expect(screen.getAllByText("3/5")).not.toHaveLength(0)
+    // The heading follows the shared format, which adds the year for past years
+    expect(screen.getByText(formatMessageDate(at(0, 4)))).toBeOnTheScreen()
+    expect(screen.getAllByText(formatMessageDate(at(1)))).not.toHaveLength(0)
     expect(screen.getByLabelText(/^You: mine/).props.className).toContain(
         "self-end"
     )

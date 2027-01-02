@@ -16,6 +16,15 @@ export const secureStore = {
     deleteItemAsync: async (key: string) => void storage.delete(key),
 }
 
+export const clipboard = {
+    setStringAsync: jest.fn(async (_text: string) => true),
+}
+
+export const haptics = {
+    impactAsync: jest.fn(async () => {}),
+    ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
+}
+
 export const webBrowser = {
     openAuthSessionAsync: jest.fn(),
     dismissAuthSession: jest.fn(),

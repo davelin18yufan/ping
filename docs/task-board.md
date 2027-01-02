@@ -1074,6 +1074,13 @@ E2E Tests: 目標涵蓋主要流程
 **維護者**: All Agents
 **最後更新**: 2027-01-02
 **最新變更**:
+  - 🟡 **Feature 1.3.3 Mobile 訊息操作完成，待 PR 與實機驗證（2027-01-02）**
+    - Branch: `feature/1.3.3-mobile`，規格 `docs/architecture/Feature-1.3.3-Mobile-TDD-Tests.md`
+    - **Backend（TC-B-A-01 ~ 09）**：`MessageHide` 實作「從我這裡移除」；轉發檢查來源並保留類型；一個對話一則釘選；收回時一併取消釘選；`replyTo` 帶 `messageType`；對話列表的 `pinnedMessageId` 不再固定為 null
+    - **Shared + Web（TC-S-A-01 ~ 06、TC-W-A-01 ~ 04）**：`applyPinned` / `applyUnpinned` / `applyRetracted` / `removeMessage` / `findPinnedMessage`；Web 即時處理釘選與收回，引用顯示 `[Sticker]`
+    - **Mobile（TC-M-A-01 ~ 11）**：長按選單、向右滑回覆、引用、複製（`expo-clipboard`）、轉發、釘選列、刪除對話框、即時更新、無障礙
+    - **測試**：Backend 262、Web 429、Mobile 127 全部通過
+    - **延後**：多選；「從我這裡移除」不同步到同一使用者的其他裝置
   - 🟡 **修正：回到前景後恢復上線（2027-01-02）**
     - Branch: `fix/presence-after-background`，規格 `docs/architecture/Feature-1.4.1-Presence-Return-TDD-Tests.md`（TC-P-01 ~ 09）
     - 離線後的第一次 `heartbeat` 會廣播 `presence:changed { isOnline: true }`；以 `SET ... EX 35 GET` 避免重複廣播

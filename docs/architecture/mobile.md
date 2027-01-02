@@ -29,7 +29,8 @@ mobile/
 │   ├── auth.ts           # Better Auth client，唯一保存登入資料的地方
 │   ├── config.ts         # 伺服器網址
 │   ├── graphqlClient.ts  # 帶 Cookie 的 graphqlFetch
-│   ├── messages.ts       # 送出訊息，以及將新訊息放進快取
+│   ├── messages.ts       # 送出訊息與回覆，以及將新訊息放進快取
+│   ├── messageActions.ts # 訊息操作：可用選項、釘選、刪除、轉發、複製
 │   ├── realtime.ts       # Socket 事件處理
 │   ├── session.ts        # queryClient、登出與清除使用者資料
 │   ├── socket.ts         # Socket.io 連線
@@ -64,6 +65,7 @@ shared/
 - 前景每 30 秒送 `heartbeat`；進入背景送 `user:away`；回到前景時恢復連線並重新載入資料
 - 網路切換時由 Socket.io 自動重連；伺服器主動斷線時 5 秒後重試
 - 收到 `sync:required` 時重新載入對話與訊息
+- 收到 `message:pinned`、`message:unpinned`、`message:deleted` 時以 `shared/chat/cache.ts` 的函式只更新那則訊息與對話的釘選，不重新載入（與 Web 相同）
 - 未送達的訊息放在 `chatStore.outgoing`，不放進 query 快取，重新載入時才不會遺失
 
 ## 六、導航結構（Expo Router）
@@ -106,6 +108,10 @@ shared/
 - 輸入框 + 發送按鈕 + 圖片上傳按鈕
 - 顯示對方輸入中提示
 - 自動滾動到底部 + 鍵盤避讓
+- 長按訊息 → 底部選單（Reply、Copy、Forward、Pin / Unpin、Delete / Remove for me，依訊息類型與狀態）；螢幕閱讀器用 `accessibilityActions` 開啟
+- 向右滑超過 60pt → 回覆並輕震；回覆列在輸入框上方，每個對話各自保存
+- 頂部釘選列（一個對話一則）；刪除對話框在 24 小時內提供「Delete for everyone」
+- 手勢需要根元件的 `GestureHandlerRootView`；複製使用 `expo-clipboard`
 
 **FriendListScreen / FriendRequestScreen / UserSearchScreen**
 - FlatList 顯示列表

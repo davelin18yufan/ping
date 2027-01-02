@@ -118,9 +118,9 @@ removeFriend(friendshipId: ID!): Boolean!    # new — soft removal, no blacklis
 
 | 欄位 | 內容 |
 |------|------|
-| **狀態** | ⏳ 進行中（Backend ✅ + Frontend Web ✅；Mobile 規格完成，🔲 待實作）|
+| **狀態** | ⏳ 進行中（Backend ✅ + Frontend Web ✅ + Mobile ✅；待 PR 與實機驗證）|
 | **優先級** | P0（Feature 1.4.2 Emoji Reactions 的前置條件）|
-| **負責** | Backend ✅ / Frontend Web ✅ / Mobile 🔲 |
+| **負責** | Backend ✅ / Frontend Web ✅ / Mobile ✅ |
 | **依賴** | Feature 1.3.1 ✅（對話與訊息端到端已通）|
 | **分支** | `feature/1.3.3-message-actions` |
 | **SDD 參考** | `docs/architecture/Feature-1.3.3-SDD.md`（待建立）|
@@ -128,6 +128,7 @@ removeFriend(friendshipId: ID!): Boolean!    # new — soft removal, no blacklis
 | **Mobile 分支** | `feature/1.3.3-mobile` |
 | **Backend 完成日期** | 2026-03-29 |
 | **Frontend Web 完成日期** | 2026-03-30 |
+| **Mobile 完成日期** | 2027-01-02（多選延後）|
 
 **功能描述**：每條訊息氣泡支援的完整操作系統：Reply（含 inline 引用）、Copy、Forward、Multi-select、Pin（Sonic Wave 動畫）、Delete（從我這裡移除 / 為彼此收回）。
 
@@ -461,19 +462,19 @@ type Mutation {
 | 1.0 基礎設施 | 4/4 ✅ | 170+ |
 | 1.1 認證系統 | 2/2 ✅ | 87 |
 | 1.2 UI/UX + 好友 | 2/2 ✅ | 303+ (128 backend + 175 frontend) |
-| 1.3 聊天系統 | 1.3.1 ✅ / 1.3.3 ⏳（Mobile 待完成）| 22 backend + 238 frontend (1.3.1) |
+| 1.3 聊天系統 | 1.3.1 ✅ / 1.3.3 ⏳（Mobile 完成，待 PR）| 22 backend + 238 frontend (1.3.1) |
 | 1.4 即時功能 | 2/3 ✅ (1.4.1 + 1.2.2 完成) / 1.4.2 ⏳ | 20 + 19 + 19 (1.4.2 backend) |
-| **測試總計** | **Backend 234 / Web 390 / Mobile 87** | Mobile 的 Expo 範本測試已移除 |
+| **測試總計** | **Backend 262 / Web 429 / Mobile 127** | Mobile 的 Expo 範本測試已移除 |
 
 ---
 
-**最後更新**：2026-12-29
+**最後更新**：2027-01-02
 **當前 Sprint**：Feature 1.3.1 Mobile 登入與聊天（已合併，PR #55；🟡 待實機驗證）
-**最新進展**：Mobile 可登入並收發即時訊息。貼圖與主題的 Backend + Web 完成；依賴大版本升級已併入同一分支（PR #48、#49、#50）。Feature 1.3.3 的 Backend + Web 已於 2026-03-30 合併（PR #44）。
+**最新進展**：Feature 1.3.3 Mobile 完成（長按選單、滑動回覆、轉發、釘選、刪除），Backend 一併修正「從我這裡移除」、轉發與釘選。Mobile 可登入並收發即時訊息。貼圖與主題的 Backend + Web 完成；依賴大版本升級已併入同一分支（PR #48、#49、#50）。Feature 1.3.3 的 Backend + Web 已於 2026-03-30 合併（PR #44）。
 
 **下一步優先順序**：
 1. Feature 1.3.1 Mobile 實機驗證（步驟見 `docs/architecture/mobile.md` 第十三節）；部署時執行 migration 和 `bun run db:seed:stickers`
-2. Feature 1.3.3 Mobile：MessageBubbleWrapper.native + MessageActionSheet
+2. Feature 1.3.3 Mobile：開 PR 並實機驗證；部署時執行 `prisma migrate deploy`（`MessageHide`）
 3. Feature 1.4.2 Mobile：貼圖與主題
 4. Feature 1.4.2 即時反應：測試規格與 `MessageReaction` 設計
 

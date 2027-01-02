@@ -29,6 +29,7 @@
         "better-auth": "^1.7.32",
         "expo": "~54.0.38",
         "expo-auth-session": "^7.0.11",
+        "expo-clipboard": "~8.0.8",
         "expo-constants": "~18.0.14",
         "expo-font": "~14.0.12",
         "expo-haptics": "~15.0.8",
@@ -84,6 +85,9 @@
     "packageManager": "pnpm@10.32.1+sha512.a706938f0e89ac1456b6563eab4edf1d1faf3368d1191fc5c59790e96dc918e4456ab2e67d613de1043d2e8c81f87303e6b40d4ffeca9df15ef1ad567348f2be",
     "jest": {
         "preset": "jest-expo",
+        "setupFiles": [
+            "./node_modules/react-native-gesture-handler/jestSetup.js"
+        ],
         "setupFilesAfterEnv": [
             "<rootDir>/tests/setup.ts"
         ],

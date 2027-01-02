@@ -39,6 +39,11 @@ jest.mock(
     () => jest.requireActual("./helpers/edges").webBrowser
 )
 jest.mock(
+    "expo-clipboard",
+    () => jest.requireActual("./helpers/edges").clipboard
+)
+jest.mock("expo-haptics", () => jest.requireActual("./helpers/edges").haptics)
+jest.mock(
     "socket.io-client",
     () => jest.requireActual("./helpers/edges").socketIo
 )

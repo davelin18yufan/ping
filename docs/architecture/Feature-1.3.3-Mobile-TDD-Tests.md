@@ -140,7 +140,7 @@ Mobile 沿用 1.3.1 的做法：只假造邊界（`fetch`、`socket.io-client`�
 
 **TC-M-A-04：回覆** — 輸入框上方出現回覆列，顯示對方名字與 `getReplyPreview`，可按 X 取消。送出 → 使用 `replyToMessage`，傳送中的訊息已顯示引用，成功後回覆列消失。邊界：回覆狀態各對話分開，離開再回來仍在；送出失敗後重試仍是回覆；被回覆的訊息在此期間被收回 → 回覆列顯示 `Message deleted`，仍可送出
 
-**TC-M-A-05：氣泡中的引用** — 有 `replyTo` 的訊息在內容上方顯示引用：名字與預覽，左側邊線自己的用 primary、別人的用 muted
+**TC-M-A-05：氣泡中的引用** — 有 `replyTo` 的訊息在內容上方顯示引用：名字與預覽，配色與 Web 相同：別人的用 primary、自己的用 muted（Web 的實作與測試如此，與 `Feature-1.3.3-TDD-Tests.md` TC-F-A6 相反）
 
 **TC-M-A-06：複製** — 選 Copy → 呼叫 `Clipboard.setStringAsync(content)`，顯示 `Copied`，選單關閉。邊界：複製失敗 → 顯示 `Couldn't copy`
 

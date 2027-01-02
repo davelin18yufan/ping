@@ -118,13 +118,14 @@ removeFriend(friendshipId: ID!): Boolean!    # new — soft removal, no blacklis
 
 | 欄位 | 內容 |
 |------|------|
-| **狀態** | ⏳ 進行中（Backend ✅ + Frontend Web ✅，Mobile 🔲 待開始）|
+| **狀態** | ⏳ 進行中（Backend ✅ + Frontend Web ✅；Mobile 規格完成，🔲 待實作）|
 | **優先級** | P0（Feature 1.4.2 Emoji Reactions 的前置條件）|
 | **負責** | Backend ✅ / Frontend Web ✅ / Mobile 🔲 |
 | **依賴** | Feature 1.3.1 ✅（對話與訊息端到端已通）|
 | **分支** | `feature/1.3.3-message-actions` |
 | **SDD 參考** | `docs/architecture/Feature-1.3.3-SDD.md`（待建立）|
-| **測試規格** | `docs/architecture/Feature-1.3.3-TDD-Tests.md` ✅ |
+| **測試規格** | `docs/architecture/Feature-1.3.3-TDD-Tests.md` ✅；Mobile 與後端修正見 `Feature-1.3.3-Mobile-TDD-Tests.md` ✅ |
+| **Mobile 分支** | `feature/1.3.3-mobile` |
 | **Backend 完成日期** | 2026-03-29 |
 | **Frontend Web 完成日期** | 2026-03-30 |
 

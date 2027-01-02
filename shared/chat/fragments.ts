@@ -55,6 +55,7 @@ export const MESSAGE_FIELDS = `
         replyTo {
             id
             content
+            messageType
             deletedAt
             sender {
                 id
@@ -119,6 +120,7 @@ export const CONVERSATION_BASIC_FIELDS = `
         pinnedMessage {
             id
             content
+            messageType
             createdAt
             sender {
                 id

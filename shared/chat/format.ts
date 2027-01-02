@@ -3,7 +3,7 @@
  */
 
 import { RITUAL_TEXTS } from "./rituals"
-import type { Message } from "./types"
+import type { Message, MessageType } from "./types"
 
 const PREVIEW_LABELS = new Map<string, string>([
     ["IMAGE", "[Image]"],
@@ -52,4 +52,28 @@ export function formatMessageDate(iso: string, now: Date = new Date()): string {
     const day = formatConversationTime(iso, now)
     const isOtherYear = date.getFullYear() !== now.getFullYear()
     return isOtherYear && day !== "Yesterday" ? `${date.getFullYear()}/${day}` : day
+}
+
+const REPLY_PREVIEW_LENGTH = 80
+
+/**
+ * One-line preview of a quoted or pinned message, at most 80 characters.
+ * Counts code points, so an emoji is never cut in half.
+ */
+export function getReplyPreview(quote: {
+    content: string | null
+    messageType: MessageType
+    deletedAt?: string | null
+}): string {
+    if (quote.deletedAt) return "Message deleted"
+
+    const label = PREVIEW_LABELS.get(quote.messageType)
+    if (label) return label
+
+    const text = (quote.content ?? "").replace(/\s+/g, " ").trim()
+    if (!text) return "[Message]"
+
+    const characters = Array.from(text)
+    if (characters.length <= REPLY_PREVIEW_LENGTH) return text
+    return `${characters.slice(0, REPLY_PREVIEW_LENGTH - 1).join("")}…`
 }

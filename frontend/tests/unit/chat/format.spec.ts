@@ -2,7 +2,12 @@
  * Chat preview and time formatting (TC-S-M-04, TC-S-M-05)
  */
 
-import { formatConversationTime, formatMessageDate, getMessagePreview } from "@shared/chat/format"
+import {
+    formatConversationTime,
+    formatMessageDate,
+    getMessagePreview,
+    getReplyPreview,
+} from "@shared/chat/format"
 import type { MessageType } from "@shared/chat/types"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -70,5 +75,53 @@ describe("formatMessageDate (TC-M-C-05)", () => {
     ] as const)("shows %s", (expected, [year, month, day, hour, minute]) => {
         const date = new Date(year, month, day, hour, minute)
         expect(formatMessageDate(date.toISOString(), new Date(2026, 0, 2, 9))).toBe(expected)
+    })
+})
+
+describe("getReplyPreview (TC-S-A-06)", () => {
+    const quote = (overrides: Partial<Parameters<typeof getReplyPreview>[0]> = {}) => ({
+        content: "hello",
+        messageType: "TEXT" as MessageType,
+        deletedAt: null,
+        ...overrides,
+    })
+
+    it.each([
+        ["TEXT", "hello", "hello"],
+        ["STICKER", null, "[Sticker]"],
+        ["IMAGE", null, "[Image]"],
+        ["APOLOGY", null, "[Apology]"],
+        ["SONIC_PING", null, "[Sonic Ping]"],
+    ] as const)("%s reads as %j", (messageType, content, expected) => {
+        expect(getReplyPreview(quote({ messageType, content }))).toBe(expected)
+    })
+
+    it("says a retracted message was deleted", () => {
+        expect(getReplyPreview(quote({ content: null, deletedAt: "2026-03-05T10:00:00Z" }))).toBe(
+            "Message deleted"
+        )
+    })
+
+    it("keeps quotes to one line", () => {
+        expect(getReplyPreview(quote({ content: "first\n\nsecond  line" }))).toBe(
+            "first second line"
+        )
+    })
+
+    it("shortens long text to 80 characters, ending with an ellipsis", () => {
+        const preview = getReplyPreview(quote({ content: "a".repeat(100) }))
+        expect(preview).toHaveLength(80)
+        expect(preview.endsWith("…")).toBe(true)
+    })
+
+    it("does not cut an emoji in half", () => {
+        const preview = getReplyPreview(quote({ content: "😀".repeat(100) }))
+        const characters = Array.from(preview)
+        expect(characters).toHaveLength(80)
+        expect(characters.slice(0, -1).every((c) => c === "😀")).toBe(true)
+    })
+
+    it("shows a placeholder for an empty text", () => {
+        expect(getReplyPreview(quote({ content: "" }))).toBe("[Message]")
     })
 })

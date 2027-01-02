@@ -5,7 +5,13 @@
  * behave the same on both.
  */
 
-import type { Conversation, ConversationUser, Message, MessagePage } from "./types"
+import type {
+    Conversation,
+    ConversationUser,
+    Message,
+    MessagePage,
+    PinnedMessagePreview,
+} from "./types"
 
 /** Same shape as TanStack Query's InfiniteData, without depending on it */
 export interface MessagePages {
@@ -172,4 +178,138 @@ export function updatePresence(
               }
             : conversation
     )
+}
+
+// ─── Pins, retractions and hidden messages ───────────────────────────────────
+
+/**
+ * Apply `change` to every loaded message. Returns the same data when no
+ * message changed, so the cache does not re-render for unrelated events.
+ */
+function mapMessages<T extends MessagePages>(
+    data: T | undefined,
+    change: (message: Message) => Message
+): T | undefined {
+    if (!data) return data
+    let changed = false
+    const pages = data.pages.map((page) => {
+        let pageChanged = false
+        const messages = page.messages.map((message) => {
+            const next = change(message)
+            if (next !== message) pageChanged = true
+            return next
+        })
+        if (!pageChanged) return page
+        changed = true
+        return { ...page, messages }
+    })
+    return changed ? { ...data, pages } : data
+}
+
+/** Pin a message. A conversation has one pin, so every other message is unpinned. */
+export function applyPinned<T extends MessagePages>(
+    data: T | undefined,
+    messageId: string,
+    pinnedAt: string
+): T | undefined {
+    return mapMessages(data, (message) => {
+        if (message.id === messageId) {
+            return message.pinnedAt === pinnedAt ? message : { ...message, pinnedAt }
+        }
+        return message.pinnedAt ? { ...message, pinnedAt: null } : message
+    })
+}
+
+export function applyUnpinned<T extends MessagePages>(
+    data: T | undefined,
+    messageId: string
+): T | undefined {
+    return mapMessages(data, (message) =>
+        message.id === messageId && message.pinnedAt ? { ...message, pinnedAt: null } : message
+    )
+}
+
+/** A message retracted for everyone loses its content and its pin, also where it is quoted. */
+export function applyRetracted<T extends MessagePages>(
+    data: T | undefined,
+    messageId: string,
+    deletedAt: string
+): T | undefined {
+    return mapMessages(data, (message) => {
+        if (message.id === messageId) {
+            return message.deletedAt
+                ? message
+                : { ...message, content: null, deletedAt, pinnedAt: null }
+        }
+        if (message.replyTo?.id === messageId && !message.replyTo.deletedAt) {
+            return { ...message, replyTo: { ...message.replyTo, content: null, deletedAt } }
+        }
+        return message
+    })
+}
+
+/**
+ * Remove a message the user hid for themselves. Emptied pages stay, because
+ * their cursors are how the next page is found.
+ */
+export function removeMessage<T extends MessagePages>(
+    data: T | undefined,
+    messageId: string
+): T | undefined {
+    if (!data?.pages.some((page) => page.messages.some(({ id }) => id === messageId))) {
+        return data
+    }
+    return {
+        ...data,
+        pages: data.pages.map((page) =>
+            page.messages.some(({ id }) => id === messageId)
+                ? { ...page, messages: page.messages.filter(({ id }) => id !== messageId) }
+                : page
+        ),
+    }
+}
+
+export function toPinnedPreview(message: Message): PinnedMessagePreview {
+    return {
+        id: message.id,
+        content: message.content,
+        messageType: message.messageType,
+        createdAt: message.createdAt,
+        sender: { id: message.sender.id, name: message.sender.name },
+    }
+}
+
+/**
+ * The message to show as pinned. Loaded messages are the most recent truth;
+ * the conversation's pin is only used when that message is not loaded.
+ */
+export function findPinnedMessage(
+    messages: Message[],
+    conversation: Pick<Conversation, "pinnedMessage"> | null | undefined
+): PinnedMessagePreview | null {
+    const pinned = messages
+        .filter((message) => message.pinnedAt && !message.deletedAt)
+        .sort((a, b) => time(b.pinnedAt ?? "") - time(a.pinnedAt ?? ""))[0]
+    if (pinned) return toPinnedPreview(pinned)
+
+    const fallback = conversation?.pinnedMessage
+    if (!fallback || messages.some(({ id }) => id === fallback.id)) return null
+    return fallback
+}
+
+/**
+ * Set or clear a conversation's pin. With `onlyIfPinned`, the pin is cleared
+ * only when it is that message, so unpinning an older message keeps the current one.
+ */
+export function updateConversationPin<T extends Pick<Conversation, "pinnedMessage">>(
+    conversation: T,
+    pin: PinnedMessagePreview | null,
+    options: { onlyIfPinned?: string } = {}
+): T {
+    const current = conversation.pinnedMessage ?? null
+    if (options.onlyIfPinned !== undefined && current?.id !== options.onlyIfPinned) {
+        return conversation
+    }
+    if (current?.id === pin?.id && current === pin) return conversation
+    return { ...conversation, pinnedMessage: pin }
 }

@@ -9,7 +9,11 @@ import { renderHook } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { conversationsQueryOptions, messagesInfiniteOptions } from "@/graphql/options/conversations"
+import {
+    conversationQueryOptions,
+    conversationsQueryOptions,
+    messagesInfiniteOptions,
+} from "@/graphql/options/conversations"
 import { useSocket } from "@/hooks/useSocket"
 import { uiStore } from "@/stores/uiStore"
 
@@ -87,5 +91,94 @@ describe("useSocket", () => {
         expect(typing("carol", true)).toEqual(["bob", "carol"])
         expect(typing("bob", false)).toEqual(["carol"])
         expect(typing("carol", false)).toEqual([])
+    })
+
+    // TC-W-A-01, TC-W-A-02 (docs/architecture/Feature-1.3.3-Mobile-TDD-Tests.md)
+    describe("pins and retractions from others", () => {
+        const conversationKey = conversationQueryOptions("c1").queryKey
+        const messages = () => flattenMessages(queryClient.getQueryData(messagesKey))
+        const pinOf = (id: string) => ({
+            id,
+            content: id,
+            messageType: "TEXT" as const,
+            createdAt: "2026-03-05T10:00:00.000Z",
+            sender: { id: "bob", name: "Bob Lin" },
+        })
+
+        beforeEach(() => {
+            queryClient.setQueryData(messagesKey, {
+                pages: [
+                    {
+                        messages: [
+                            makeMessage({ id: "m2", createdAt: "2026-03-05T10:02:00.000Z" }),
+                            makeMessage({
+                                id: "m1",
+                                createdAt: "2026-03-05T10:01:00.000Z",
+                                pinnedAt: "2026-03-05T11:00:00.000Z",
+                            }),
+                        ],
+                        nextCursor: null,
+                        prevCursor: null,
+                    },
+                ],
+                pageParams: [undefined],
+            })
+            queryClient.setQueryData(
+                conversationKey,
+                makeConversation({ pinnedMessage: pinOf("m1") })
+            )
+        })
+
+        it("moves the pin without reloading the messages", () => {
+            handlers.get("message:pinned")?.({
+                messageId: "m2",
+                conversationId: "c1",
+                pinnedAt: "2026-03-05T12:00:00.000Z",
+            })
+            expect(
+                messages()
+                    .filter((m) => m.pinnedAt)
+                    .map((m) => m.id)
+            ).toEqual(["m2"])
+            expect(queryClient.getQueryData(conversationKey)?.pinnedMessage?.id).toBe("m2")
+            expect(queryClient.getQueryState(messagesKey)?.isInvalidated).toBe(false)
+        })
+
+        it("clears the pin when it is unpinned", () => {
+            handlers.get("message:unpinned")?.({ messageId: "m1", conversationId: "c1" })
+            expect(messages().some((m) => m.pinnedAt)).toBe(false)
+            expect(queryClient.getQueryData(conversationKey)?.pinnedMessage).toBeNull()
+        })
+
+        it("keeps the current pin when another message is unpinned", () => {
+            handlers.get("message:unpinned")?.({ messageId: "m2", conversationId: "c1" })
+            expect(queryClient.getQueryData(conversationKey)?.pinnedMessage?.id).toBe("m1")
+        })
+
+        it("shows a retracted message as deleted without reloading", () => {
+            handlers.get("message:deleted")?.({
+                messageId: "m1",
+                conversationId: "c1",
+                scope: "EVERYONE",
+            })
+            expect(messages().find((m) => m.id === "m1")).toMatchObject({
+                content: null,
+                pinnedAt: null,
+            })
+            expect(messages().find((m) => m.id === "m1")?.deletedAt).toBeTruthy()
+            expect(queryClient.getQueryData(conversationKey)?.pinnedMessage).toBeNull()
+            expect(queryClient.getQueryState(messagesKey)?.isInvalidated).toBe(false)
+        })
+
+        it("ignores events for a conversation that is not loaded", () => {
+            expect(() =>
+                handlers.get("message:pinned")?.({
+                    messageId: "x",
+                    conversationId: "c9",
+                    pinnedAt: "2026-03-05T12:00:00.000Z",
+                })
+            ).not.toThrow()
+            expect(queryClient.getQueryData(messagesInfiniteOptions("c9").queryKey)).toBeUndefined()
+        })
     })
 })

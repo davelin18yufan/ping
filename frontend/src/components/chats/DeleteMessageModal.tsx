@@ -13,12 +13,17 @@
  *   - Focus returns to trigger on close
  */
 
+import { applyRetracted, removeMessage } from "@shared/chat/cache"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { X } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { useId } from "react"
 
-import { DELETE_MESSAGE_MUTATION } from "@/graphql/options/conversations"
+import {
+    conversationQueryOptions,
+    DELETE_MESSAGE_MUTATION,
+    messagesInfiniteOptions,
+} from "@/graphql/options/conversations"
 import { graphqlFetch } from "@/lib/graphql-client"
 
 interface DeleteMessageModalProps {
@@ -46,10 +51,18 @@ export function DeleteMessageModal({
                 messageId,
                 scope,
             }),
-        onSuccess: () => {
+        onSuccess: (_data, scope) => {
+            const messagesKey = messagesInfiniteOptions(conversationId).queryKey
+            queryClient.setQueryData(messagesKey, (old) =>
+                scope === "OWN"
+                    ? removeMessage(old, messageId)
+                    : applyRetracted(old, messageId, new Date().toISOString())
+            )
+            // The pin, the last message and the unread count may all have changed
             void queryClient.invalidateQueries({
-                queryKey: ["messages", conversationId],
+                queryKey: conversationQueryOptions(conversationId).queryKey,
             })
+            void queryClient.invalidateQueries({ queryKey: ["conversations"] })
             onClose()
         },
     })

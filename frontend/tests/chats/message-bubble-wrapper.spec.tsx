@@ -117,6 +117,7 @@ let ReplyQuoteBlock: React.ComponentType<{
     replyTo: {
         id: string
         content: string | null
+        messageType?: string
         sender: { id: string; name: string | null }
         deletedAt: string | null
     }
@@ -405,5 +406,28 @@ describe("TC-F-A6: ReplyQuoteBlock border color by sender perspective", () => {
         )
 
         expect(screen.getByText("Unknown sender")).toBeDefined()
+    })
+})
+
+// TC-W-A-04 (docs/architecture/Feature-1.3.3-Mobile-TDD-Tests.md)
+describe("TC-W-A-04: quotes of messages without text", () => {
+    it.each([
+        ["STICKER", "[Sticker]"],
+        ["IMAGE", "[Image]"],
+    ])("a quoted %s reads as %s", (messageType, label) => {
+        render(
+            <ReplyQuoteBlock
+                replyTo={{
+                    id: "msg-9",
+                    content: null,
+                    messageType,
+                    sender: { id: "bob-id", name: "Bob" },
+                    deletedAt: null,
+                }}
+                currentUserId="alice-id"
+                onScrollToMessage={vi.fn()}
+            />
+        )
+        expect(screen.getByText(label)).toBeDefined()
     })
 })

@@ -14,6 +14,7 @@
  *   - min-w-0 on flex children for text truncation.
  */
 
+import { getReplyPreview } from "@shared/chat/format"
 import type { MessageReplyTo } from "@shared/chat/types"
 
 import { cn } from "@/lib/utils"
@@ -54,7 +55,9 @@ export function ReplyQuoteBlock({
                     Original message deleted
                 </em>
             ) : (
-                <span className="bubble-quote-block__content min-w-0">{replyTo.content ?? ""}</span>
+                <span className="bubble-quote-block__content min-w-0">
+                    {getReplyPreview(replyTo)}
+                </span>
             )}
         </button>
     )

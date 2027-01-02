@@ -77,6 +77,7 @@ export interface ConversationParticipant {
 export interface MessageReplyTo {
     id: string
     content: string | null
+    messageType: MessageType
     sender: { id: string; name: string | null; image: string | null }
     deletedAt: string | null
 }
@@ -99,6 +100,7 @@ export interface Message {
 export interface PinnedMessagePreview {
     id: string
     content: string | null
+    messageType: MessageType
     createdAt: string
     sender: { id: string; name: string | null }
 }

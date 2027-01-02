@@ -13,15 +13,31 @@
  *  - presence:changed   → update uiStore.presenceMap
  *  - typing:update      → update uiStore.typingMap
  *  - participant:changed → invalidate affected conversation query
+ *  - message:pinned / message:unpinned / message:deleted → update the pin and
+ *    the message in place, with the shared helpers mobile uses too
  *  - sync:required      → invalidate messages for each affected conversation
  */
 
-import { addMessage, toMessage, updateConversationsWithMessage } from "@shared/chat/cache"
+import {
+    addMessage,
+    applyPinned,
+    applyRetracted,
+    applyUnpinned,
+    flattenMessages,
+    toMessage,
+    toPinnedPreview,
+    updateConversationPin,
+    updateConversationsWithMessage,
+} from "@shared/chat/cache"
 import type { MessagePayload } from "@shared/chat/cache"
 import { useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
 
-import { conversationsQueryOptions, messagesInfiniteOptions } from "@/graphql/options/conversations"
+import {
+    conversationQueryOptions,
+    conversationsQueryOptions,
+    messagesInfiniteOptions,
+} from "@/graphql/options/conversations"
 import { createSocketClient, getSocketClient } from "@/lib/socket"
 import { uiStore } from "@/stores/uiStore"
 
@@ -115,6 +131,54 @@ export function useSocket(currentUserId: string) {
                 })
             }
         )
+
+        // ------------------------------------------------------------------
+        // message:pinned / message:unpinned / message:deleted
+        // Someone pinned, unpinned or retracted a message. The message and the
+        // conversation's pin change in place, so the banner updates at once.
+        // ------------------------------------------------------------------
+        const clearPin = (conversationId: string, messageId: string) =>
+            queryClient.setQueryData(conversationQueryOptions(conversationId).queryKey, (old) =>
+                old ? updateConversationPin(old, null, { onlyIfPinned: messageId }) : old
+            )
+
+        socket.on(
+            "message:pinned",
+            (event: { messageId: string; conversationId: string; pinnedAt: string }) => {
+                const messagesKey = messagesInfiniteOptions(event.conversationId).queryKey
+                const updated = queryClient.setQueryData(messagesKey, (old) =>
+                    applyPinned(old, event.messageId, event.pinnedAt)
+                )
+                const pinned = flattenMessages(updated).find(({ id }) => id === event.messageId)
+                const conversationKey = conversationQueryOptions(event.conversationId).queryKey
+                if (pinned) {
+                    queryClient.setQueryData(conversationKey, (old) =>
+                        old ? updateConversationPin(old, toPinnedPreview(pinned)) : old
+                    )
+                } else {
+                    // Not loaded here, so only the server knows what it says
+                    void queryClient.invalidateQueries({ queryKey: conversationKey })
+                }
+            }
+        )
+
+        socket.on("message:unpinned", (event: { messageId: string; conversationId: string }) => {
+            queryClient.setQueryData(
+                messagesInfiniteOptions(event.conversationId).queryKey,
+                (old) => applyUnpinned(old, event.messageId)
+            )
+            clearPin(event.conversationId, event.messageId)
+        })
+
+        socket.on("message:deleted", (event: { messageId: string; conversationId: string }) => {
+            queryClient.setQueryData(
+                messagesInfiniteOptions(event.conversationId).queryKey,
+                (old) => applyRetracted(old, event.messageId, new Date().toISOString())
+            )
+            clearPin(event.conversationId, event.messageId)
+            // The list may show it as the last message
+            void queryClient.invalidateQueries({ queryKey: ["conversations"] })
+        })
 
         // ------------------------------------------------------------------
         // participant:changed

@@ -1,13 +1,13 @@
 /**
  * PinnedMessageBanner — sticky overlay at the top of the chat.
  *
- * Derives pinned messages from the already-cached messages query (pinnedAt != null)
- * so no extra backend query is needed. Falls back to conversation.pinnedMessage
- * when messages haven't loaded yet.
+ * Shows the conversation's pin (the server keeps one per conversation), chosen
+ * by the shared findPinnedMessage: loaded messages first, then
+ * conversation.pinnedMessage when that message is not loaded.
  *
  * Features:
  *  - Collapse/expand: X collapses to mini strip; clicking mini strip re-expands.
- *  - Multiple pins: count badge + ChevronDown expands a scrollable pin list.
+ *  - Multiple pins: count badge + list, kept for when more than one is loaded.
  *  - Click any pin → dispatches "message:scrollTo" (same pattern as ritual:incoming).
  *  - Unpin is available through the message's context menu, not this banner.
  *
@@ -17,6 +17,8 @@
  *  - Each list item has aria-label.
  */
 
+import { findPinnedMessage, flattenMessages } from "@shared/chat/cache"
+import { getReplyPreview } from "@shared/chat/format"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { ChevronDown } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
@@ -46,22 +48,12 @@ export function PinnedMessageBanner({ conversationId }: PinnedMessageBannerProps
     // Filters messages where pinnedAt != null, sorted most-recently-pinned first.
     const { data: messagesData } = useInfiniteQuery(messagesInfiniteOptions(conversationId))
 
+    // A conversation has one pin. Loaded messages win over the conversation's
+    // copy, so a pin removed while the room is open disappears at once.
     const pinnedMessages = useMemo<PinnedItem[]>(() => {
-        if (messagesData) {
-            const allLoaded = messagesData.pages.flatMap((p) => p.messages)
-            const pinned = allLoaded.filter(
-                (m): m is typeof m & { pinnedAt: string } => !!m.pinnedAt
-            )
-            pinned.sort((a, b) => new Date(b.pinnedAt).getTime() - new Date(a.pinnedAt).getTime())
-            if (pinned.length > 0) return pinned
-        }
-        // Fallback to conversation.pinnedMessage before messages finish loading
-        if (conversation?.pinnedMessage) {
-            const { id, content } = conversation.pinnedMessage
-            return [{ id, content: content ?? null }]
-        }
-        return []
-    }, [messagesData, conversation?.pinnedMessage])
+        const pinned = findPinnedMessage(flattenMessages(messagesData), conversation)
+        return pinned ? [{ id: pinned.id, content: getReplyPreview(pinned) }] : []
+    }, [messagesData, conversation])
 
     const primaryPin = pinnedMessages[0] ?? null
 

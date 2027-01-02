@@ -1072,8 +1072,12 @@ E2E Tests: 目標涵蓋主要流程
 
 **更新頻率**: 每日更新
 **維護者**: All Agents
-**最後更新**: 2026-12-29
+**最後更新**: 2027-01-02
 **最新變更**:
+  - 🟡 **修正：回到前景後恢復上線（2027-01-02）**
+    - Branch: `fix/presence-after-background`，規格 `docs/architecture/Feature-1.4.1-Presence-Return-TDD-Tests.md`（TC-P-01 ~ 09）
+    - 離線後的第一次 `heartbeat` 會廣播 `presence:changed { isOnline: true }`；以 `SET ... EX 35 GET` 避免重複廣播
+    - 只改 Backend；Backend 243 項測試通過
   - 🟡 **Feature 1.3.1 Mobile 登入與聊天已合併，待實機驗證（2026-12-29）— PR #55**
     - Branch: `feature/1.3.1-chat-mobile`，規格 TC-M-L-01 ~ 09、TC-M-C-01 ~ 18
     - Google / GitHub 登入、登入守衛、登出、淺色與深色模式；Apollo 改為 TanStack Query

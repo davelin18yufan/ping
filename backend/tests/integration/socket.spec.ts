@@ -95,6 +95,11 @@ function collectPresenceEvents(socket: Socket, durationMs: number): Promise<Pres
     })
 }
 
+/** `presence:changed` events that report the given user as online. */
+function onlineEventsFor(events: PresencePayload[], userId: string) {
+    return events.filter((e) => e.userId === userId && e.isOnline)
+}
+
 /**
  * Create two users sharing a ONE_TO_ONE conversation.
  * Returns both users, their session tokens, and the conversation ID.
@@ -711,6 +716,179 @@ describe("Socket.io Integration", () => {
 
             expect(foundOffline).toBeDefined()
             expect(foundOffline!.isOnline).toBe(false) // oxlint-disable-line typescript/no-non-null-assertion
+        })
+    })
+
+    // =========================================================================
+    // Presence after returning — Feature 1.4.1 fix (TC-P-01 ~ TC-P-09)
+    // Spec: docs/architecture/Feature-1.4.1-Presence-Return-TDD-Tests.md
+    // =========================================================================
+
+    /** Both users connected, and A has seen B go away. */
+    async function connectAndSendBAway(prisma: PrismaClient) {
+        const users = await createTwoUsersInConversation(prisma)
+        const socketA = createAuthenticatedSocketClient(users.tokenA)
+        const socketB = createAuthenticatedSocketClient(users.tokenB)
+        connectedSockets.push(socketA, socketB)
+
+        await connectAndAuth(socketA)
+        await connectAndAuth(socketB)
+        // Let the connect broadcast for B reach A before going away
+        await new Promise((resolve) => setTimeout(resolve, 200))
+
+        const away = waitForSocketEvent<PresencePayload>(socketA, "presence:changed", 3000)
+        socketB.emit("user:away")
+        const awayEvent = await away
+        expect(awayEvent).toMatchObject({ userId: users.userB.id, isOnline: false })
+
+        return { ...users, socketA, socketB }
+    }
+
+    describe("Presence after returning (Feature 1.4.1)", () => {
+        test("TC-P-01: heartbeat after user:away broadcasts isOnline true", async () => {
+            const { userB, socketA, socketB } = await connectAndSendBAway(testPrisma)
+
+            const back = waitForSocketEvent<PresencePayload>(socketA, "presence:changed", 3000)
+            socketB.emit("heartbeat")
+
+            const event = await back
+            expect(event.userId).toBe(userB.id)
+            expect(event.isOnline).toBe(true)
+            expect(typeof event.timestamp).toBe("string")
+        })
+
+        test("TC-P-02: heartbeat after the online key expired broadcasts isOnline true", async () => {
+            const { userB, tokenA, tokenB } = await createTwoUsersInConversation(testPrisma)
+            const socketA = createAuthenticatedSocketClient(tokenA)
+            const socketB = createAuthenticatedSocketClient(tokenB)
+            connectedSockets.push(socketA, socketB)
+            await connectAndAuth(socketA)
+            await connectAndAuth(socketB)
+            await new Promise((resolve) => setTimeout(resolve, 200))
+
+            // No heartbeat for longer than the TTL: the key is gone
+            await redis.del(`user:online:${userB.id}`)
+
+            const back = waitForSocketEvent<PresencePayload>(socketA, "presence:changed", 3000)
+            socketB.emit("heartbeat")
+
+            expect(await back).toMatchObject({ userId: userB.id, isOnline: true })
+        })
+
+        test("TC-P-03: heartbeat while online does not broadcast", async () => {
+            const { userB, tokenA, tokenB } = await createTwoUsersInConversation(testPrisma)
+            const socketA = createAuthenticatedSocketClient(tokenA)
+            const socketB = createAuthenticatedSocketClient(tokenB)
+            connectedSockets.push(socketA, socketB)
+            await connectAndAuth(socketA)
+            await connectAndAuth(socketB)
+            await new Promise((resolve) => setTimeout(resolve, 200))
+
+            const collecting = collectPresenceEvents(socketA, 500)
+            socketB.emit("heartbeat")
+            socketB.emit("heartbeat")
+
+            const events = await collecting
+            expect(events.filter((e) => e.userId === userB.id)).toHaveLength(0)
+        })
+
+        test("TC-P-04: heartbeat after user:away stores the online key with a TTL", async () => {
+            const { userB, socketA, socketB } = await connectAndSendBAway(testPrisma)
+            expect(await redis.get(`user:online:${userB.id}`)).toBeNull()
+
+            const back = waitForSocketEvent<PresencePayload>(socketA, "presence:changed", 3000)
+            socketB.emit("heartbeat")
+            await back
+
+            expect(await redis.get(`user:online:${userB.id}`)).toBe("true")
+            const ttl = await redis.ttl(`user:online:${userB.id}`)
+            expect(ttl).toBeGreaterThan(0)
+            expect(ttl).toBeLessThanOrEqual(35)
+        })
+
+        test("TC-P-05: two heartbeats after user:away broadcast once", async () => {
+            const { userB, socketA, socketB } = await connectAndSendBAway(testPrisma)
+
+            const collecting = collectPresenceEvents(socketA, 700)
+            socketB.emit("heartbeat")
+            socketB.emit("heartbeat")
+
+            expect(onlineEventsFor(await collecting, userB.id)).toHaveLength(1)
+        })
+
+        test("TC-P-06: heartbeats from two devices at once broadcast once", async () => {
+            const { userB, tokenB, socketA, socketB } = await connectAndSendBAway(testPrisma)
+
+            const secondDevice = createAuthenticatedSocketClient(tokenB)
+            connectedSockets.push(secondDevice)
+            await connectAndAuth(secondDevice)
+            await new Promise((resolve) => setTimeout(resolve, 200))
+            // Connecting the second device put B online again; go away once more
+            const away = waitForSocketEvent<PresencePayload>(socketA, "presence:changed", 3000)
+            socketB.emit("user:away")
+            await away
+
+            const collecting = collectPresenceEvents(socketA, 700)
+            socketB.emit("heartbeat")
+            secondDevice.emit("heartbeat")
+
+            expect(onlineEventsFor(await collecting, userB.id)).toHaveLength(1)
+        })
+
+        test("TC-P-07: users sharing no conversation do not hear about the return", async () => {
+            const { userB, socketB } = await connectAndSendBAway(testPrisma)
+
+            const stranger = await testPrisma.user.create({
+                data: {
+                    email: `presence-stranger-${Date.now()}@example.com`,
+                    name: "Stranger",
+                    emailVerified: true,
+                },
+            })
+            const strangerToken = `presence-stranger-sess-${Date.now()}`
+            await testPrisma.session.create({
+                data: {
+                    userId: stranger.id,
+                    token: strangerToken,
+                    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+                },
+            })
+            const socketC = createAuthenticatedSocketClient(strangerToken)
+            connectedSockets.push(socketC)
+            await connectAndAuth(socketC)
+
+            const collecting = collectPresenceEvents(socketC, 600)
+            socketB.emit("heartbeat")
+
+            expect((await collecting).filter((e) => e.userId === userB.id)).toHaveLength(0)
+        })
+
+        test("TC-P-08: a user without conversations can come back without errors", async () => {
+            const { user, sessionToken } = await createTestUserForSocket(testPrisma)
+            const socket = createAuthenticatedSocketClient(sessionToken)
+            connectedSockets.push(socket)
+            await connectAndAuth(socket)
+
+            socket.emit("user:away")
+            await new Promise((resolve) => setTimeout(resolve, 150))
+            socket.emit("heartbeat")
+            await new Promise((resolve) => setTimeout(resolve, 150))
+
+            expect(await redis.get(`user:online:${user.id}`)).toBe("true")
+            expect(socket.connected).toBe(true)
+        })
+
+        test("TC-P-09: me { isOnline } is true after coming back", async () => {
+            const { tokenB, socketA, socketB } = await connectAndSendBAway(testPrisma)
+
+            const back = waitForSocketEvent<PresencePayload>(socketA, "presence:changed", 3000)
+            socketB.emit("heartbeat")
+            await back
+
+            const response = await executeGraphQL(`query { me { isOnline } }`, undefined, tokenB)
+            const result = await parseGraphQLResponse(response)
+            expect(result.errors).toBeUndefined()
+            expect((result.data as { me: { isOnline: boolean } }).me.isOnline).toBe(true)
         })
     })
 

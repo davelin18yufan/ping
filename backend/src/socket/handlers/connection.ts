@@ -7,7 +7,8 @@
  *
  * Online presence semantics:
  * - On connect: setex user:online:{id} 35 (35s TTL)
- * - On heartbeat event: refresh TTL to 35s (client sends every 30s while active)
+ * - On heartbeat event: refresh TTL to 35s (client sends every 30s while active);
+ *   if the user was offline (after user:away or TTL expiry), broadcast online
  * - On user:away event: del user:online:{id} immediately
  * - On disconnect (no remaining sockets): del user:online:{id} immediately
  * - TTL expiry (no heartbeat for 35s): key vanishes → effectively offline
@@ -20,6 +21,7 @@ import {
     getUserSockets,
     setUserOnline,
     setUserOffline,
+    refreshUserOnline,
     clearTypingIndicatorIfExists,
     getActiveTypingUsers,
 } from "@/lib/redis"
@@ -115,10 +117,13 @@ export async function handleConnection(socket: AuthenticatedSocket): Promise<voi
         // finished awaiting broadcastPresence and registered the handlers.
 
         // Heartbeat: client sends every 30s while tab/app is in foreground.
-        // Refreshes the Redis TTL to keep the user marked as online.
+        // Refreshes the Redis TTL to keep the user marked as online. When the
+        // app returns from the background the socket is often still connected,
+        // so this is the only signal that the user is back.
         socket.on("heartbeat", async () => {
             try {
-                await setUserOnline(userId, PRESENCE_TTL)
+                const wasOffline = await refreshUserOnline(userId, PRESENCE_TTL)
+                if (wasOffline) await broadcastPresence(socket, userId, true)
             } catch (error) {
                 console.error(`Failed to refresh heartbeat for user ${userId}:`, error)
             }

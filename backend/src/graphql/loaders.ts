@@ -109,9 +109,13 @@ function createParticipantsLoader(prisma: PrismaClient): DataLoader<string, Part
 
 /**
  * Create a DataLoader that batches last-message lookups by conversationId.
- * Returns the most recent message for each conversation.
+ * Returns the most recent message for each conversation, skipping messages the
+ * viewer removed for themselves.
  */
-function createLastMessageLoader(prisma: PrismaClient): DataLoader<string, MessageRecord | null> {
+function createLastMessageLoader(
+    prisma: PrismaClient,
+    viewerUserId: string | null
+): DataLoader<string, MessageRecord | null> {
     return new DataLoader<string, MessageRecord | null>(
         async (conversationIds) => {
             // Fetch the latest message per conversation using a raw window function approach.
@@ -120,7 +124,10 @@ function createLastMessageLoader(prisma: PrismaClient): DataLoader<string, Messa
             // Strategy: fetch all messages for these conversations ordered by createdAt DESC,
             // then pick the first per conversationId in JS.
             const messages = await prisma.message.findMany({
-                where: { conversationId: { in: conversationIds as string[] } },
+                where: {
+                    conversationId: { in: conversationIds as string[] },
+                    ...(viewerUserId ? { hides: { none: { userId: viewerUserId } } } : {}),
+                },
                 orderBy: { createdAt: "desc" },
                 select: {
                     id: true,
@@ -259,7 +266,7 @@ export function createLoaders(prisma: PrismaClient, viewerUserId: string | null)
     return {
         user: createUserLoader(prisma),
         participants: createParticipantsLoader(prisma),
-        lastMessage: createLastMessageLoader(prisma),
+        lastMessage: createLastMessageLoader(prisma, viewerUserId),
         friendshipStatus: viewerUserId
             ? createFriendshipStatusLoader(prisma, viewerUserId)
             : new DataLoader<string, boolean>(async (ids) => ids.map(() => false)),

@@ -28,6 +28,7 @@ model User {
   accounts                 Account[]
   sessions                 Session[]
   sentMessages             Message[]
+  hiddenMessages           MessageHide[]
   messageStatuses          MessageStatus[]
   friendshipsAsUser1       Friendship[]              @relation("FriendshipUser1")
   friendshipsAsUser2       Friendship[]              @relation("FriendshipUser2")
@@ -180,9 +181,23 @@ model Message {
   replies              Message[]       @relation("MessageReply")
   pinnedInConversation Conversation[]  @relation("ConversationPinnedMessage")
   sticker              Sticker?        @relation("StickerMessage", fields: [stickerId], references: [id], onDelete: SetNull)
+  hides                MessageHide[]
 
   @@index([conversationId, createdAt(sort: Desc)])
   @@index([replyToId])
+}
+
+/// A message one user removed for themselves ("Remove for me"). Others still see it.
+model MessageHide {
+  userId    String
+  messageId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@id([userId, messageId])
+  @@index([messageId])
 }
 
 model MessageStatus {

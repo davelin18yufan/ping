@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query"
 import { Stack } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 import { StatusBar } from "expo-status-bar"
+import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { useEffect, useState } from "react"
 import "react-native-reanimated"
 
@@ -12,6 +13,9 @@ import { useRealtime } from "@/hooks/useRealtime"
 import { authClient } from "@/lib/auth"
 import { queryClient } from "@/lib/session"
 import { useNavigationTheme } from "@/lib/theme"
+
+// GestureHandlerRootView is not a NativeWind component
+const ROOT_STYLE = { flex: 1 }
 
 // So that a link to a conversation has the list to go back to
 export const unstable_settings = { anchor: "(tabs)" }
@@ -36,26 +40,28 @@ export default function RootLayout() {
     if (!isReady) return null
 
     return (
-        <QueryClientProvider client={queryClient}>
-            <ThemeProvider value={theme}>
-                <Stack screenOptions={{ headerShown: false }}>
-                    <Stack.Protected guard={!!userId}>
-                        <Stack.Screen name="(tabs)" />
-                        <Stack.Screen
-                            name="chats/[id]"
-                            options={{
-                                headerShown: true,
-                                headerBackButtonDisplayMode: "minimal",
-                            }}
-                        />
-                    </Stack.Protected>
-                    <Stack.Protected guard={!userId}>
-                        <Stack.Screen name="auth/login" />
-                    </Stack.Protected>
-                    <Stack.Screen name="auth/callback" />
-                </Stack>
-                <StatusBar style="auto" />
-            </ThemeProvider>
-        </QueryClientProvider>
+        <GestureHandlerRootView style={ROOT_STYLE}>
+            <QueryClientProvider client={queryClient}>
+                <ThemeProvider value={theme}>
+                    <Stack screenOptions={{ headerShown: false }}>
+                        <Stack.Protected guard={!!userId}>
+                            <Stack.Screen name="(tabs)" />
+                            <Stack.Screen
+                                name="chats/[id]"
+                                options={{
+                                    headerShown: true,
+                                    headerBackButtonDisplayMode: "minimal",
+                                }}
+                            />
+                        </Stack.Protected>
+                        <Stack.Protected guard={!userId}>
+                            <Stack.Screen name="auth/login" />
+                        </Stack.Protected>
+                        <Stack.Screen name="auth/callback" />
+                    </Stack>
+                    <StatusBar style="auto" />
+                </ThemeProvider>
+            </QueryClientProvider>
+        </GestureHandlerRootView>
     )
 }

@@ -1,12 +1,13 @@
 import { flattenMessages } from "@shared/chat/cache"
-import type { ConversationUser } from "@shared/chat/types"
+import type { ConversationUser, Message } from "@shared/chat/types"
 import { GraphQLClientError } from "@shared/graphql/client"
 import { useHeaderHeight } from "@react-navigation/elements"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useStore } from "@tanstack/react-store"
 import { Stack, useLocalSearchParams, useRouter } from "expo-router"
-import { useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
+    AccessibilityInfo,
     ActivityIndicator,
     KeyboardAvoidingView,
     Text,
@@ -15,10 +16,16 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context"
 
 import { ConnectionBanner } from "@/components/chat/connectionBanner"
+import { DeleteDialog } from "@/components/chat/deleteDialog"
+import { ForwardPicker } from "@/components/chat/forwardPicker"
+import { MessageActionSheet } from "@/components/chat/messageActionSheet"
 import { MessageComposer } from "@/components/chat/messageComposer"
 import { MessageList } from "@/components/chat/messageList"
+import { PinnedBanner } from "@/components/chat/pinnedBanner"
+import { ReplyBar } from "@/components/chat/replyBar"
 import { TypingIndicator } from "@/components/chat/typingIndicator"
 import { Button } from "@/components/ui/button"
+import { Toast } from "@/components/ui/toast"
 import {
     conversationsQueryOptions,
     messagesQueryOptions,
@@ -26,7 +33,18 @@ import {
 import { useMarkAsRead } from "@/hooks/useMarkAsRead"
 import { authClient } from "@/lib/auth"
 import { describeConversation } from "@/lib/conversation"
-import { chatStore, type OutgoingMessage } from "@/stores/chatStore"
+import {
+    copyMessage,
+    pinMessage,
+    removeForMe,
+    unpinMessage,
+    type MessageAction,
+} from "@/lib/messageActions"
+import {
+    chatStore,
+    setReplyingTo,
+    type OutgoingMessage,
+} from "@/stores/chatStore"
 
 const NO_OUTGOING: OutgoingMessage[] = []
 
@@ -63,6 +81,72 @@ function ChatRoom({ id }: { id: string }) {
         chatStore,
         (state) => state.outgoing[id] ?? NO_OUTGOING
     )
+
+    // The message being acted on, and the panel open for it
+    const [acting, setActing] = useState<{
+        message: Message
+        panel: "actions" | "forward" | "delete"
+    } | null>(null)
+    const [toast, setToast] = useState<string | null>(null)
+    const actedOn = useRef<View | null>(null)
+    const hideToast = useCallback(() => setToast(null), [])
+
+    const openActions = useCallback((message: Message, bubble: View | null) => {
+        actedOn.current = bubble
+        setActing({ message, panel: "actions" })
+    }, [])
+    const reply = useCallback(
+        (message: Message) => setReplyingTo(id, message),
+        [id]
+    )
+    const closePanel = () => {
+        setActing(null)
+        // Back to the message the panel was opened from
+        if (actedOn.current) {
+            AccessibilityInfo.sendAccessibilityEvent(actedOn.current, "focus")
+        }
+    }
+    const unpin = (messageId: string) =>
+        void unpinMessage(id, messageId).then(
+            (isDone) => isDone || setToast("Couldn't unpin the message")
+        )
+
+    const runAction = (action: MessageAction) => {
+        if (!acting) return
+        const { message } = acting
+        if (
+            action === "forward" ||
+            action === "delete" ||
+            action === "removeForMe"
+        ) {
+            setActing({
+                message,
+                panel: action === "forward" ? "forward" : "delete",
+            })
+            return
+        }
+        closePanel()
+        if (action === "reply") reply(message)
+        if (action === "copy") {
+            void copyMessage(message).then((isDone) =>
+                setToast(isDone ? "Copied" : "Couldn't copy")
+            )
+        }
+        if (action === "pin") {
+            void pinMessage(message).then(
+                (isDone) => isDone || setToast("Couldn't pin the message")
+            )
+        }
+        if (action === "unpin") unpin(message.id)
+    }
+    const removeActedOn = () => {
+        if (!acting) return
+        const { message } = acting
+        closePanel()
+        void removeForMe(message).then(
+            (isDone) => isDone || setToast("Couldn't remove the message")
+        )
+    }
 
     useMarkAsRead(conversation, currentUserId)
     useEffect(() => {
@@ -133,6 +217,11 @@ function ChatRoom({ id }: { id: string }) {
                 className="flex-1"
             >
                 <ConnectionBanner />
+                <PinnedBanner
+                    conversation={conversation}
+                    messages={messages}
+                    onUnpin={unpin}
+                />
                 <MessageList
                     conversation={conversation}
                     currentUserId={currentUserId}
@@ -144,13 +233,47 @@ function ChatRoom({ id }: { id: string }) {
                         if (!history.hasNextPage) return
                         void history.fetchNextPage({ cancelRefetch: false })
                     }}
+                    onOpenActions={openActions}
+                    onReply={reply}
                 />
                 <TypingIndicator
                     conversationId={id}
                     participants={conversation.participants}
                 />
+                <ReplyBar conversationId={id} messages={messages} />
                 <MessageComposer conversationId={id} sender={sender} />
             </KeyboardAvoidingView>
+            <Toast text={toast} onHide={hideToast} />
+            {acting?.panel === "actions" ? (
+                <MessageActionSheet
+                    message={acting.message}
+                    isOwn={acting.message.sender.id === currentUserId}
+                    onAction={runAction}
+                    onClose={closePanel}
+                />
+            ) : null}
+            {acting?.panel === "delete" ? (
+                <DeleteDialog
+                    message={acting.message}
+                    isOwn={acting.message.sender.id === currentUserId}
+                    onRemoveForMe={removeActedOn}
+                    onClose={closePanel}
+                />
+            ) : null}
+            {acting?.panel === "forward" ? (
+                <ForwardPicker
+                    message={acting.message}
+                    conversations={(list.data ?? []).filter(
+                        (item) => item.id !== id
+                    )}
+                    currentUserId={currentUserId}
+                    onForwarded={(target) => {
+                        closePanel()
+                        setToast(`Forwarded to ${target}`)
+                    }}
+                    onClose={closePanel}
+                />
+            ) : null}
         </SafeAreaView>
     )
 }

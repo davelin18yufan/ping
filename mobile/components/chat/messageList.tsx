@@ -85,6 +85,8 @@ interface MessageListProps {
     isLoadingOlder: boolean
     isOlderError: boolean
     onLoadOlder: () => void
+    onOpenActions: (message: Message, bubble: View | null) => void
+    onReply: (message: Message) => void
 }
 
 export function MessageList({
@@ -95,6 +97,8 @@ export function MessageList({
     isLoadingOlder,
     isOlderError,
     onLoadOlder,
+    onOpenActions,
+    onReply,
 }: MessageListProps) {
     const listRef = useRef<FlatList<Row>>(null)
     const isGroup = conversation.type === "GROUP"
@@ -140,6 +144,9 @@ export function MessageList({
                         <MessageRow
                             message={item.message}
                             isOwn={item.message.sender.id === currentUserId}
+                            currentUserId={currentUserId}
+                            onOpenActions={onOpenActions}
+                            onReply={onReply}
                             senderName={item.senderName}
                             ritualLabels={ritualLabels}
                             outgoing={item.outgoing}

@@ -16,6 +16,8 @@ export interface ChatState {
     outgoing: Record<string, OutgoingMessage[]>
     /** Ids of the users who are typing */
     typingUsers: Record<string, string[]>
+    /** The message being replied to */
+    replyingTo: Record<string, Message | undefined>
 }
 
 const initialState: ChatState = {
@@ -23,6 +25,7 @@ const initialState: ChatState = {
     draftMessages: {},
     outgoing: {},
     typingUsers: {},
+    replyingTo: {},
 }
 
 export const chatStore = new Store<ChatState>(initialState)
@@ -31,6 +34,16 @@ export function setDraft(conversationId: string, text: string): void {
     chatStore.setState((state) => ({
         ...state,
         draftMessages: { ...state.draftMessages, [conversationId]: text },
+    }))
+}
+
+export function setReplyingTo(
+    conversationId: string,
+    message: Message | undefined
+): void {
+    chatStore.setState((state) => ({
+        ...state,
+        replyingTo: { ...state.replyingTo, [conversationId]: message },
     }))
 }
 

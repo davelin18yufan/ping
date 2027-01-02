@@ -1796,6 +1796,20 @@ const Mutation = {
             })
         }
 
+        // The caller must be able to read the source message. Checked before
+        // anything else, so outsiders learn nothing about it (not even that it
+        // was retracted).
+        const sourceParticipant = await getParticipant(
+            context.prisma,
+            srcMsg.conversationId,
+            userId
+        )
+        if (!sourceParticipant) {
+            throw new GraphQLError("Not a participant of the source conversation", {
+                extensions: { code: "FORBIDDEN", status: 403 },
+            })
+        }
+
         // Cannot forward deleted messages
         if (srcMsg.deletedAt !== null) {
             throw new GraphQLError("Cannot forward a deleted message", {

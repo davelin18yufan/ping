@@ -17,6 +17,7 @@ import {
 } from "@/graphql/conversations"
 import { chatStore } from "@/stores/chatStore"
 
+import { showPinned, showRetracted, showUnpinned } from "./messageActions"
 import { applyMessage, getVisibleConversationId } from "./messages"
 import { queryClient } from "./session"
 
@@ -118,9 +119,27 @@ export function handleEvents(socket: Socket, currentUserId: string): void {
     socket.on("sync:required", (event: { conversationIds: string[] }) =>
         reloadChats(event.conversationIds)
     )
-    for (const name of ["participant:changed", "message:deleted"]) {
-        socket.on(name, (event: { conversationId: string }) =>
-            reloadChats([event.conversationId])
-        )
-    }
+    socket.on("participant:changed", (event: { conversationId: string }) =>
+        reloadChats([event.conversationId])
+    )
+
+    // Pins and retractions change one message, so only that one is updated
+    socket.on(
+        "message:pinned",
+        (event: {
+            conversationId: string
+            messageId: string
+            pinnedAt: string
+        }) => showPinned(event.conversationId, event.messageId, event.pinnedAt)
+    )
+    socket.on(
+        "message:unpinned",
+        (event: { conversationId: string; messageId: string }) =>
+            showUnpinned(event.conversationId, event.messageId)
+    )
+    socket.on(
+        "message:deleted",
+        (event: { conversationId: string; messageId: string }) =>
+            showRetracted(event.conversationId, event.messageId)
+    )
 }

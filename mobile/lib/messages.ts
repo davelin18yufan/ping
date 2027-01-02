@@ -9,8 +9,15 @@ import {
     isDeliveryOf,
     updateConversationsWithMessage,
 } from "@shared/chat/cache"
-import { SEND_MESSAGE_MUTATION } from "@shared/chat/operations"
-import type { ConversationUser, Message } from "@shared/chat/types"
+import {
+    REPLY_TO_MESSAGE_MUTATION,
+    SEND_MESSAGE_MUTATION,
+} from "@shared/chat/operations"
+import type {
+    ConversationUser,
+    Message,
+    MessageReplyTo,
+} from "@shared/chat/types"
 import { isUnauthenticated } from "@shared/graphql/client"
 import type { QueryKey } from "@tanstack/react-query"
 import { AppState } from "react-native"
@@ -32,7 +39,7 @@ import { clearSession, queryClient } from "./session"
  * An answer that is on its way may be older than the change just made to the
  * cache, and would overwrite it. Load again once it has arrived.
  */
-function reloadAfterFetch(queryKey: QueryKey) {
+export function reloadAfterFetch(queryKey: QueryKey): void {
     const query = queryClient.getQueryCache().find({ queryKey })
     if (query?.state.fetchStatus !== "fetching") return
     const reload = () => void queryClient.invalidateQueries({ queryKey })
@@ -98,16 +105,37 @@ export function applyMessage(
 
 let sentCount = 0
 
-export function sendMessage(options: {
+export const toReplyTo = ({
+    id,
+    content,
+    messageType,
+    sender,
+    deletedAt,
+}: Message): MessageReplyTo => ({
+    id,
+    content,
+    messageType,
+    sender: { id: sender.id, name: sender.name, image: sender.image },
+    deletedAt: deletedAt ?? null,
+})
+
+export function sendMessage({
+    replyTo,
+    ...options
+}: {
     conversationId: string
     content: string
     sender: ConversationUser
+    replyTo?: Message
 }): void {
-    const message = createPendingMessage({
-        ...options,
-        key: String(++sentCount),
-        createdAt: new Date().toISOString(),
-    })
+    const message: Message = {
+        ...createPendingMessage({
+            ...options,
+            key: String(++sentCount),
+            createdAt: new Date().toISOString(),
+        }),
+        replyTo: replyTo ? toReplyTo(replyTo) : null,
+    }
     updateOutgoing(options.conversationId, (outgoing) => [
         ...outgoing,
         { message, isFailed: false },
@@ -122,13 +150,22 @@ export function retryMessage({ message, isFailed }: OutgoingMessage): void {
 }
 
 async function deliver(pending: Message) {
-    const { conversationId, content, sender } = pending
+    const { conversationId, content, sender, replyTo } = pending
     try {
-        const data = await graphqlFetch<{ sendMessage: Message }>(
-            SEND_MESSAGE_MUTATION,
-            { conversationId, content }
-        )
-        applyMessage(data.sendMessage, sender.id, pending.id)
+        const message = replyTo
+            ? (
+                  await graphqlFetch<{ replyToMessage: Message }>(
+                      REPLY_TO_MESSAGE_MUTATION,
+                      { conversationId, content, replyToMessageId: replyTo.id }
+                  )
+              ).replyToMessage
+            : (
+                  await graphqlFetch<{ sendMessage: Message }>(
+                      SEND_MESSAGE_MUTATION,
+                      { conversationId, content }
+                  )
+              ).sendMessage
+        applyMessage(message, sender.id, pending.id)
     } catch (error) {
         setFailed(pending, true)
         if (isUnauthenticated(error)) void clearSession()

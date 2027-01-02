@@ -30,3 +30,9 @@ const themes = {
 export function useNavigationTheme(): Theme {
     return themes[useColorScheme() === "dark" ? "dark" : "light"]
 }
+
+/** One design token as a value, for icons and other props that take colors */
+export function useTokenColor(name: "foreground" | "destructive" | "primary") {
+    const mode = useColorScheme() === "dark" ? "dark" : "light"
+    return oklchToRgb(colors[name][mode])
+}

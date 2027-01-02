@@ -74,6 +74,21 @@ export async function setUserOnline(userId: string, ttl: number = 30) {
 }
 
 /**
+ * Keep the user online for another `ttl` seconds.
+ *
+ * Writes and reads the previous value in one command, so heartbeats arriving
+ * from two devices at once cannot both see the user as offline.
+ *
+ * @param userId - User ID
+ * @param ttl - Time to live in seconds
+ * @returns true if the user was offline before this call
+ */
+export async function refreshUserOnline(userId: string, ttl: number): Promise<boolean> {
+    const previous = await redis.set(`user:online:${userId}`, "true", "EX", ttl, "GET")
+    return previous === null
+}
+
+/**
  * Set user online status without TTL (for socket connection scenarios)
  * Use this when the online status should persist as long as socket is connected
  * @param userId - User ID
